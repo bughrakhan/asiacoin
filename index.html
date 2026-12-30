@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Islamic coin cards</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coin cards">
+<meta name="theme-color" content="#1b3f8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1526);--ink:light-dark(#14203f,#eef1fa);--soft:light-dark(#55607c,#aeb8d4);--panel:light-dark(#eaf0fb,#1a2440);--line:light-dark(#c3cfe8,#33405f);--blue:#1b3f8f;--link:light-dark(#1b3f8f,#9dbbff);--red:#b9321f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.name{font-family:ui-serif,"New York",Georgia,serif;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--link)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;background:var(--panel);font-weight:600;cursor:pointer}
+button.main{background:var(--blue);color:#fff}button.miss{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px}
+header h1{font-size:24px}
+main{max-width:680px;margin:auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 96px)}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);gap:6px;z-index:2}
+nav button{flex:1;background:none;padding:8px 4px;color:var(--soft)}nav button[aria-current=page]{background:var(--panel);color:var(--ink)}
+label{display:block;font-weight:600;margin-top:16px}label small,.soft{color:var(--soft);font-weight:400}
+label small{display:block;font-size:14px;line-height:1.35}
+input,select,textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px}
+textarea{min-height:96px}
+.row{display:flex;gap:10px;margin-top:18px}.row>*{flex:1}
+.coins{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:170px;display:grid;align-content:center;color:#14203f}
+.coins button{display:block;width:100%;padding:0;background:none;border-radius:0;min-height:0}
+.coins img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.fail{padding:22px;text-align:center}.fail a{color:#1b3f8f}
+.name{font-size:28px;margin-top:18px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:14px 0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.note{background:var(--panel);border-radius:12px;padding:12px 14px;white-space:pre-line}
+.credit{font-size:13px;color:var(--soft);margin-top:12px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 4px}.stats b{display:block;font:700 34px/1.1 ui-serif,"New York",Georgia,serif}
+.stats span{color:var(--soft);font-size:15px}
+.bar{height:6px;border-radius:9px;background:var(--panel);margin-bottom:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.list{padding:0;margin:12px 0;list-style:none}.list button{width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 2px;font-weight:400}
+.list b{display:block}.list span{color:var(--soft);font-size:15px}
+section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.next{margin-top:36px}
+#zoom{position:fixed;inset:0;background:#fff;z-index:5;overflow:auto}#zoom img{display:block;width:260vw;max-width:none;margin:12vh 0}
+#zoom button{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:var(--blue);color:#fff}
+#msg{min-height:1.5em;margin-top:12px;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Islamic coin cards</h1></header>
+<main>
+<section id="practise">
+  <div id="start">
+    <h2>Practise</h2><p>Identify the coin, reveal the answer, and mark yourself.</p>
+    <div class="stats" id="stats"></div>
+    <label for="deck">Deck</label><select id="deck"></select>
+    <div class="row"><button class="main" id="go">Start</button></div>
+    <p id="none" class="soft" hidden style="margin-top:14px"></p>
+  </div>
+  <div id="play" hidden>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="coins" id="coins"></div>
+    <div id="ask"><p class="name">What is this coin?</p><p class="soft" style="margin-top:6px">Consider the dynasty, ruler, denomination, mint and date.</p><div class="row"><button class="main" id="reveal">Reveal identification</button></div></div>
+    <div id="answer" hidden><div id="ident"></div><div class="row"><button class="miss" id="missed">Missed it</button><button class="main" id="knew">Knew it</button></div></div>
+    <div class="row"><button id="stop">End session</button></div>
+  </div>
+  <div id="done" hidden><h2>Session complete</h2><p id="score"></p><div class="row"><button class="main" id="again">Continue</button></div></div>
+</section>
+<section id="coinsview" hidden>
+  <h2>All coins</h2>
+  <label for="find">Search</label><input id="find" type="search" placeholder="Ruler, mint, dynasty or year" autocomplete="off">
+  <ul class="list" id="list"></ul>
+  <div id="detail" hidden><div class="row" style="margin:14px 0"><button id="back">Back to all coins</button></div><div class="coins" id="dcoins"></div><div id="dident"></div><div class="row" id="own"><button id="edit">Edit</button><button class="miss" id="del">Delete</button></div></div>
+</section>
+<section id="add" hidden>
+  <form id="form">
+    <h2 id="ftitle">Add a coin</h2><p>The app stores only the image address. The picture is loaded from its website each time the card appears.</p>
+    <label for="img1">Image address<small>On a computer, right-click the coin on Zeno and choose “Copy image address”.</small></label><input id="img1" type="url" inputmode="url" required placeholder="https://" autocomplete="off">
+    <label for="img2">Second image address<small>Only if the reverse is a separate picture.</small></label><input id="img2" type="url" inputmode="url" placeholder="https://" autocomplete="off">
+    <label for="page">Page address<small>For the link on the back of the card.</small></label><input id="page" type="url" inputmode="url" placeholder="https://" autocomplete="off">
+    <label for="fr">Ruler or type</label><input id="fr" required autocomplete="off">
+    <label for="fd">Dynasty</label><input id="fd" autocomplete="off">
+    <label for="fden">Denomination and metal</label><input id="fden" autocomplete="off">
+    <label for="fm">Mint</label><input id="fm" autocomplete="off">
+    <label for="ft">Date</label><input id="ft" autocomplete="off">
+    <label for="fg">Deck</label><input id="fg" list="groups" value="My Zeno coins" autocomplete="off"><datalist id="groups"></datalist>
+    <label for="fn">Notes</label><textarea id="fn"></textarea>
+    <label for="fc">Photograph credit<small>For example, the contributor named on the page.</small></label><input id="fc" autocomplete="off">
+    <div class="row"><button class="main">Save coin</button><button type="button" id="cancel" hidden>Cancel</button></div>
+  </form>
+  <h2 class="next">Move or back up</h2><p>Coins and progress are kept on this device only. Save a file here, then load it on another device.</p>
+  <div class="row"><button id="save">Save file</button><button id="load">Load file</button></div><input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file">
+  <p id="msg" role="status"></p>
+</section>
+</main>
+<nav><button data-v="practise">Practise</button><button data-v="coinsview">Coins</button><button data-v="add">Add</button></nav>
+<div id="zoom" hidden role="dialog" aria-label="Enlarged coin"><button>Close</button></div>
+<script>
+{
+const DECK=[{"id":"s34","g":"Umayyad","d":"Umayyad Caliphate (Arab-Sasanian)","r":"Yazid I ibn Mu'awiya; governor Ubayd Allah ibn Ziyad","den":"Silver drachm","m":"Basra","t":"AH 61 (AD 680/1)","n":"Crowned Sasanian-style bust after Khosrau II; the governor's name is in Pahlavi.","size":"32 mm, 3.88 g","ref":"Album 12","img":["https://upload.wikimedia.org/wikipedia/commons/a/ac/Arab-Sasanian_coin_issued_by_Yazid_I_ibn_Mu%27awiya_in_the_year_of_the_Battle_of_Karbala.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Arab-Sasanian_coin_issued_by_Yazid_I_ibn_Mu'awiya_in_the_year_of_the_Battle_of_Karbala.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s20","g":"Umayyad","d":"Umayyad Caliphate (Arab-Sasanian)","r":"'Abd al-Malik ibn Marwan; governor Ubayd Allah ibn Abi Bakra","den":"Silver drachm","m":"Sijistan (SK)","t":"AH 80 (AD 698/9)","n":"Sasanian-style bust; fire altar and attendants; bismillah and rabbi in Arabic in the margin.","size":"34 mm, 4.00 g","ref":"Album 37","img":["https://upload.wikimedia.org/wikipedia/commons/9/93/Arab-Sasanian_coin_%28issue_of_Ubayd_Allah_ibn_Abi_Bakra%29_struck_during_the_reign_of_%27Abd_al-Malik_ibn_Marwan.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Arab-Sasanian_coin_(issue_of_Ubayd_Allah_ibn_Abi_Bakra)_struck_during_the_reign_of_'Abd_al-Malik_ibn_Marwan.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s28","g":"Umayyad","d":"Umayyad period (Arab-Sasanian)","r":"al-Muhallab ibn Abi Sufra, governor","den":"Copper pashiz","m":"Istakhr (ST)","t":"AH 76 (AD 695/6)","n":"A copper with the Sasanian bust and fire altar; governor's name in Pahlavi.","size":"19 mm, 0.98 g","ref":"","img":["https://upload.wikimedia.org/wikipedia/commons/6/64/Pashiz_of_al-Muhallab_ibn_Abi_Sufra%2C_minted_in_Istakhr.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Pashiz_of_al-Muhallab_ibn_Abi_Sufra,_minted_in_Istakhr.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s79","g":"Umayyad","d":"Umayyad period (Arab-Sasanian)","r":"Ibn al-Ash'ath, rebel","den":"Silver drachm","m":"Sijistan (SK)","t":"AH 82 (AD 701/2)","n":"Sasanian-style bust; bismillah and rabbi in the outer margin; fire altar on the reverse.","size":"31 mm, 3.94 g","ref":"Album 38","img":["https://upload.wikimedia.org/wikipedia/commons/f/f0/Dirham_of_Sistan%2C_AH_82.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirham_of_Sistan,_AH_82.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s1","g":"Umayyad","d":"Umayyad Caliphate, al-Andalus","r":"Time of Sulayman","den":"Gold solidus/dinar","m":"al-Andalus","t":"AH 98 (AD 716/7)","n":"Bilingual: a Latin legend around an eight-pointed star, with Arabic on the other side.","size":"4.16 g","ref":"cf. Album 122","img":["https://upload.wikimedia.org/wikipedia/commons/3/3d/Arabic-Latin_Umayyad_dinar_from_Spain%2C_715-717_AD.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Arabic-Latin_Umayyad_dinar_from_Spain,_715-717_AD.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s4","g":"Umayyad","d":"Umayyad Caliphate","r":"Time of Hisham ibn 'Abd al-Malik","den":"Silver dirham","m":"al-Mubaraka (Balkh)","t":"AH 108 (AD 726/7)","n":"Reformed, wholly epigraphic type.","size":"27 mm, 2.92 g","ref":"Album 137","img":["https://upload.wikimedia.org/wikipedia/commons/0/08/Dirham_of_Hisham_b._Abd_al-Malik%2C_Balkh_AH_108.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirham_of_Hisham_b._Abd_al-Malik,_Balkh_AH_108.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s24","g":"Umayyad","d":"Umayyad Caliphate","r":"Time of Sulayman ibn 'Abd al-Malik","den":"Silver dirham","m":"al-Hind (possibly Multan)","t":"AH 97 (AD 715/6)","n":"Reformed epigraphic type; the mint name al-Hind is in the outer margin.","size":"27 mm, 2.85 g","ref":"Album 131","img":["https://upload.wikimedia.org/wikipedia/commons/e/e1/Coin_of_the_Umayyad_Caliphate%2C_minted_in_al-Hind_%28probably_Multan%29.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_the_Umayyad_Caliphate,_minted_in_al-Hind_(probably_Multan).jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s127","g":"Umayyad","d":"Umayyad Caliphate","r":"Time of al-Walid I ibn 'Abd al-Malik","den":"Silver dirham","m":"Istakhr","t":"AH 94 (AD 712/3)","n":"Reformed epigraphic type.","size":"29 mm, 2.93 g","ref":"Album 128","img":["https://upload.wikimedia.org/wikipedia/commons/7/74/Coin_minted_during_the_reign_of_al-Walid_I_ibn_%27Abd_al-Malik_in_Istakhr.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_minted_during_the_reign_of_al-Walid_I_ibn_'Abd_al-Malik_in_Istakhr.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s66","g":"Umayyad","d":"Abbasid Revolution","r":"Partisans of 'Abd Allah ibn Mu'awiya","den":"Silver dirham","m":"Jayy","t":"AH 129 (AD 746/7)","n":"A revolutionary issue on the general pattern of the Umayyad dirham.","size":"25 mm, 2.84 g","ref":"Album 206.1","img":["https://upload.wikimedia.org/wikipedia/commons/2/2e/Dirham_of_Abd_Allah_ibn_Mu%27awiya.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirham_of_Abd_Allah_ibn_Mu'awiya.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s13","g":"Abbasid","d":"Abbasid Caliphate","r":"Time of al-Saffah","den":"Silver dirham","m":"al-Kufa","t":"AH 133 (AD 750/1)","n":"Among the earliest Abbasid dirhams.","size":"24 mm, 2.84 g","ref":"Album 211","img":["https://upload.wikimedia.org/wikipedia/commons/a/ae/Dirhem_of_al-Saffah%2C_AH_132-136.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirhem_of_al-Saffah,_AH_132-136.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s11","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Mahdi","den":"Silver dirham","m":"Madinat al-Salam (Baghdad)","t":"AH 162 (AD 778/9)","n":"","size":"25 mm, 3.01 g","ref":"Album 215.1","img":["https://upload.wikimedia.org/wikipedia/commons/c/cb/Dirhem_of_al-Mahdi%2C_AH_158-169.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirhem_of_al-Mahdi,_AH_158-169.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s64","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Hadi","den":"Silver dirham","m":"al-Haruniya","t":"AH 170 (AD 786/7)","n":"","size":"24 mm, 2.88 g","ref":"Album 217","img":["https://upload.wikimedia.org/wikipedia/commons/6/6a/Dirhem_of_Al-Hadi%2C_AH_170.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirhem_of_Al-Hadi,_AH_170.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s7","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Ma'mun","den":"Gold dinar","m":"Misr (Egypt)","t":"AH 202 (AD 817/8)","n":"Look for \"al-Maghrib\" below one field, and \"al-Fadl\" and \"Dhu'l-Riyasatayn\" on the other.","size":"18 mm, 4.26 g","ref":"Album 222.7 var.","img":["https://upload.wikimedia.org/wikipedia/commons/e/e7/Al-Ma%27munCoinHistoryofIran.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Al-Ma'munCoinHistoryofIran.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 3.0"},
+{"id":"s17","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Mu'tasim","den":"Silver dirham","m":"al-Muhammadiya (Rayy)","t":"AH 221 (AD 836/7)","n":"","size":"27 mm, 2.89 g","ref":"Album 226","img":["https://upload.wikimedia.org/wikipedia/commons/7/77/Dirham_of_al-Mu%27tasim%2C_AH_221.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirham_of_al-Mu'tasim,_AH_221.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s10","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Wathiq","den":"Gold dinar","m":"Madinat al-Salam (Baghdad)","t":"AH 228 (AD 843)","n":"\"al-Wathiq billah\" stands beneath the field legend.","size":"22 mm, 3.91 g","ref":"Album 227","img":["https://upload.wikimedia.org/wikipedia/commons/2/28/Dinar_of_al-Wathiq%2C_AH_227-232.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_al-Wathiq,_AH_227-232.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s60","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Mutawakkil","den":"Gold dinar","m":"Misr (Egypt)","t":"AH 242 (AD 856/7)","n":"Cites the heir Abu 'Abd Allah by his later title, al-Mu'tazz.","size":"20 mm, 3.90 g","ref":"Album 229.3","img":["https://upload.wikimedia.org/wikipedia/commons/6/6c/Dinar_of_Al-Mutawakkil%2C_AH_232-247.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Al-Mutawakkil,_AH_232-247.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s61","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Muntasir","den":"Silver dirham","m":"Surra man ra'a (Samarra)","t":"AH 248 (AD 862)","n":"","size":"19 mm, 2.88 g","ref":"Album 232","img":["https://upload.wikimedia.org/wikipedia/commons/2/23/Dirhem_of_al-Muntasir%2C_AH_247-248.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirhem_of_al-Muntasir,_AH_247-248.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s52","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Mu'tamid","den":"Gold dinar","m":"San'a","t":"AH 271 (AD 884/5)","n":"Cites the heir al-Muwaffaq and the vizier Dhu'l-Wizaratayn.","size":"21 mm, 2.87 g","ref":"Album 223","img":["https://upload.wikimedia.org/wikipedia/commons/3/32/Dinar_of_al-Mu%27tamid%2C_AH_271.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_al-Mu'tamid,_AH_271.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s100","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Muqtadir","den":"Gold dinar","m":"San'a","t":"AH 298 (AD 910/11)","n":"","size":"20 mm, 2.92 g","ref":"Album 245","img":["https://upload.wikimedia.org/wikipedia/commons/f/f2/Dinar_of_al-Muqtadir%2C_AH_298.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_al-Muqtadir,_AH_298.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s51","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Muttaqi","den":"Silver dirham","m":"Surra man ra'a (Samarra)","t":"AH 329 (AD 940/1)","n":"Cites the chief amir Bajkam.","size":"26 mm, 3.18 g","ref":"Album 258","img":["https://upload.wikimedia.org/wikipedia/commons/f/f1/Dirham_of_al-Muttaqi.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirham_of_al-Muttaqi.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s58","g":"Egypt and Syria","d":"Tulunids","r":"Ahmad ibn Tulun","den":"Gold dinar","m":"Misr (Fustat)","t":"AH 268 (AD 881/2)","n":"Standard Abbasid design, with Ahmad ibn Tulun named below the caliph.","size":"24 mm, 4.13 g","ref":"Album 661","img":["https://upload.wikimedia.org/wikipedia/commons/6/64/Dinar_of_Ahmad_bin_Tulun%2C_AH_268.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Ahmad_bin_Tulun,_AH_268.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s9","g":"Egypt and Syria","d":"Tulunids","r":"Khumarawayh ibn Ahmad","den":"Gold dinar","m":"Misr (Egypt)","t":"AH 272 (AD 885/6)","n":"Cites the caliph al-Mu'tamid and the heir al-Mufawwid.","size":"21 mm, 4.05 g","ref":"Album 664.1","img":["https://upload.wikimedia.org/wikipedia/commons/d/d9/Gold_dinar_of_Khumarawayh_ibn_Ahmad.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_Khumarawayh_ibn_Ahmad.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s8","g":"Egypt and Syria","d":"Tulunids","r":"Harun ibn Khumarawayh","den":"Gold dinar","m":"Halab (Aleppo)","t":"AH 284 (AD 896/7)","n":"","size":"21 mm, 3.86 g","ref":"Album 667","img":["https://upload.wikimedia.org/wikipedia/commons/1/1c/Gold_dinar_of_Harun_ibn_Khumarawayh.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_Harun_ibn_Khumarawayh.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s55","g":"Egypt and Syria","d":"Ikhshidids","r":"Muhammad al-Ikhshid","den":"Gold dinar","m":"Filastin","t":"AH 333 (AD 944)","n":"","size":"23 mm, 3.42 g","ref":"Album 674","img":["https://upload.wikimedia.org/wikipedia/commons/4/43/Dinar_of_Muhammad_al-Ikhshid.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Muhammad_al-Ikhshid.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s73","g":"Egypt and Syria","d":"Ikhshidids","r":"Abu'l-Qasim Unujur","den":"Gold dinar","m":"Filastin (al-Ramla)","t":"AH 337 (AD 948/9)","n":"The ruler is named in the field; single Arabic letters stand above and below.","size":"22 mm, 3.51 g","ref":"Album 676","img":["https://upload.wikimedia.org/wikipedia/commons/3/38/Dinar_of_Abu%27l-Qasim_Unujur%2C_AH_337.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Abu'l-Qasim_Unujur,_AH_337.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s74","g":"Egypt and Syria","d":"Ikhshidids","r":"Abu'l-Fawaris Ahmad","den":"Gold dinar","m":"Filastin","t":"AH 358 (AD 968/9)","n":"Also names al-Hasan ibn 'Ubayd Allah in the field.","size":"23 mm, 3.91 g","ref":"Album 682","img":["https://upload.wikimedia.org/wikipedia/commons/e/eb/Dinar_of_Abu%27l-Fawaris_Ahmad%2C_AH_358.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Abu'l-Fawaris_Ahmad,_AH_358.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s70","g":"Egypt and Syria","d":"Qarmatids","r":"al-Hasan ibn Ahmad","den":"Gold dinar","m":"Filastin (al-Ramla)","t":"AH 361 (AD 971/2)","n":"Look for al-sada al-ru'asa, \"the chief sayyids\", in the field.","size":"22 mm, 3.27 g","ref":"Album 684","img":["https://upload.wikimedia.org/wikipedia/commons/e/e8/Qarmatian_dinar_of_al-Hasan_ibn_Ahmad%2C_AH_361.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Qarmatian_dinar_of_al-Hasan_ibn_Ahmad,_AH_361.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s50","g":"Egypt and Syria","d":"Hamdanids","r":"Nasir al-Dawla, with Sayf al-Dawla","den":"Gold dinar","m":"Madinat al-Salam (Baghdad)","t":"AH 331 (AD 943/4)","n":"","size":"","ref":"cf. Album 747","img":["https://upload.wikimedia.org/wikipedia/commons/8/8d/Hamdanid_gold_dinar%2C_Nasir_al-Dawla_and_Sayf_al-Dawla.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Hamdanid_gold_dinar,_Nasir_al-Dawla_and_Sayf_al-Dawla.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s77","g":"Fatimid and the West","d":"Fatimids","r":"al-Mansur billah","den":"Gold dinar","m":"al-Mansuriya","t":"AH 338 (AD 949/50)","n":"","size":"23 mm, 4.15 g","ref":"Album 694","img":["https://upload.wikimedia.org/wikipedia/commons/8/88/Gold_dinar_of_al-Mansur%2C_al-Mansuriya%2C_AH_338.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_al-Mansur,_al-Mansuriya,_AH_338.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s72","g":"Fatimid and the West","d":"Fatimids","r":"al-Mu'izz li-Din Allah","den":"Gold dinar","m":"al-Mansuriya","t":"AH 343 (AD 954/5)","n":"","size":"23 mm, 4.12 g","ref":"Album 697.1","img":["https://upload.wikimedia.org/wikipedia/commons/b/bc/Dinar_of_al-Mu%27izz_li-Din_Allah%2C_AH_343.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_al-Mu'izz_li-Din_Allah,_AH_343.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s85","g":"Fatimid and the West","d":"Fatimids","r":"al-Mu'izz li-Din Allah","den":"Silver half dirham","m":"al-Mansuriya","t":"AH 357 (AD 967/8)","n":"Three concentric lines of legend around a central pellet.","size":"20 mm, 1.45 g","ref":"Album 699","img":["https://upload.wikimedia.org/wikipedia/commons/3/39/Half-dirham_of_a-Mu%27izz%2C_AH_357.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Half-dirham_of_a-Mu'izz,_AH_357.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s78","g":"Fatimid and the West","d":"Fatimids","r":"al-Zahir li-I'zaz Din Allah","den":"Gold dinar","m":"Misr (al-Fustat)","t":"AH 416 (AD 1025/6)","n":"","size":"23 mm, 4.19 g","ref":"Album 714.1","img":["https://upload.wikimedia.org/wikipedia/commons/5/53/Gold_dinar_of_al-Zahir_li-I%27zaz_Din_Allah%2C_AH_416.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_al-Zahir_li-I'zaz_Din_Allah,_AH_416.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s118","g":"Fatimid and the West","d":"Fatimids","r":"al-Mustansir billah","den":"Gold dinar","m":"Tarablus","t":"AH 446 (AD 1054/5)","n":"","size":"22 mm, 3.85 g","ref":"Album 719A","img":["https://upload.wikimedia.org/wikipedia/commons/2/22/Coin_of_Al-Mustansir_Billah%2C_minted_in_Tarablus.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Al-Mustansir_Billah,_minted_in_Tarablus.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s76","g":"Fatimid and the West","d":"Fatimids","r":"al-Musta'li billah","den":"Gold dinar","m":"Misr (al-Fustat)","t":"AH 493 (AD 1099/1100)","n":"","size":"24 mm, 4.43 g","ref":"Album 725.2","img":["https://upload.wikimedia.org/wikipedia/commons/3/31/Gold_dinar_of_al-Musta%27li_billah%2C_AH_493.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_al-Musta'li_billah,_AH_493.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s75","g":"Fatimid and the West","d":"Fatimids","r":"al-Hafiz li-Din Allah","den":"Gold dinar","m":"al-Iskandariya (Alexandria)","t":"AH 544 (AD 1149/50)","n":"","size":"22 mm, 4.29 g","ref":"Album 735.3","img":["https://upload.wikimedia.org/wikipedia/commons/8/86/Gold_dinar_of_al-Hafiz_li-Din_Allah%2C_AH_544.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_al-Hafiz_li-Din_Allah,_AH_544.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s0","g":"Fatimid and the West","d":"Umayyads of Spain","r":"Hisham II al-Mu'ayyad","den":"Gold dinar","m":"al-Andalus (Cordoba)","t":"AH 396 (AD 1006/7)","n":"\"Muhammad\" stands below one field and \"'Amr\" below the other.","size":"23 mm, 3.18 g","ref":"Album 353.1","img":["https://upload.wikimedia.org/wikipedia/commons/8/85/Hisham_II_of_C%C3%B3rdoba_Dinar_94227.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Hisham_II_of_C%C3%B3rdoba_Dinar_94227.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s117","g":"Fatimid and the West","d":"Almoravids","r":"'Ali ibn Yusuf","den":"Gold dinar","m":"Ishbiliya (Seville)","t":"AH 520 (AD 1126/7)","n":"","size":"26 mm, 3.97 g","ref":"Album 466.1","img":["https://upload.wikimedia.org/wikipedia/commons/1/1f/Coin_of_Almoravid_ruler_Ali_ibn_Yusuf%2C_struck_at_the_Isbiliya_%28Seville%29_mint.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Almoravid_ruler_Ali_ibn_Yusuf,_struck_at_the_Isbiliya_(Seville)_mint.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s31","g":"Iran to 1200","d":"Tahirids","r":"Tahir I ibn al-Husayn","den":"Silver dirham","m":"al-Muhammadiya (Rayy)","t":"AH 206 (AD 821/2)","n":"Tahir is cited as Dhu'l-Yaminayn.","size":"24 mm, 2.89 g","ref":"Album 1391A","img":["https://upload.wikimedia.org/wikipedia/commons/f/fa/Coin_of_Tahir_ibn_Husayn%2C_minted_in_al-Muhammadiya_%28Ray%29.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Tahir_ibn_Husayn,_minted_in_al-Muhammadiya_(Ray).jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s3","g":"Iran to 1200","d":"Samanids","r":"Mansur I ibn Nuh","den":"Copper fals","m":"Bukhara","t":"AH 353 (AD 964/5)","n":"Cites the Abbasid caliph al-Muti' as overlord.","size":"22 mm, 2.12 g","ref":"Album 1467","img":["https://upload.wikimedia.org/wikipedia/commons/3/38/MansurISamanidCoinHistoryofIran.jpg"],"page":"https://commons.wikimedia.org/wiki/File:MansurISamanidCoinHistoryofIran.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s103","g":"Iran to 1200","d":"Sajids","r":"al-Fath ibn al-Afshin","den":"Gold dinar","m":"Ardabil","t":"AH 316 (AD 928/9)","n":"","size":"21 mm, 3.96 g","ref":"Album A1480","img":["https://upload.wikimedia.org/wikipedia/commons/d/d1/Coin_of_Abu%27l-Musafir_al-Fath%2C_Sajid_ruler.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Abu'l-Musafir_al-Fath,_Sajid_ruler.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s16","g":"Iran to 1200","d":"Buyids","r":"Mu'izz al-Dawla (as Ahmad ibn Buya)","den":"Silver dirham","m":"Tustar min al-Ahwaz","t":"AH 334 (AD 946)","n":"","size":"28 mm, 4.20 g","ref":"Album 1541","img":["https://upload.wikimedia.org/wikipedia/commons/0/0f/Mu%27izz_al-Dawla_coin.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Mu'izz_al-Dawla_coin.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 3.0"},
+{"id":"s6","g":"Iran to 1200","d":"Buyids","r":"'Adud al-Dawla","den":"Gold dinar","m":"al-Basra","t":"AH 372 (AD 982/3)","n":"","size":"20 mm, 4.21 g","ref":"Album 1551","img":["https://upload.wikimedia.org/wikipedia/commons/8/8b/Coin_of_Adud_al-Dawla%2C_minted_at_Basra%2C_dated_982-983.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Adud_al-Dawla,_minted_at_Basra,_dated_982-983.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 3.0"},
+{"id":"s5","g":"Iran to 1200","d":"Buyids","r":"Baha' al-Dawla","den":"Gold dinar","m":"Suq al-Ahwaz","t":"AH 398 (AD 1007/8)","n":"","size":"25 mm, 4.43 g","ref":"Album 1573","img":["https://upload.wikimedia.org/wikipedia/commons/0/07/Baha%27_al-DawlaBuyidCoinHistoryofIran.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Baha'_al-DawlaBuyidCoinHistoryofIran.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 3.0"},
+{"id":"s130","g":"Iran to 1200","d":"Ziyarids","r":"Shams al-Ma'ali Qabus","den":"Billon dirham","m":"Jurjan","t":"AH 392 (AD 1001/2)","n":"","size":"25 mm, 4.29 g","ref":"Album 1536.1","img":["https://upload.wikimedia.org/wikipedia/commons/a/aa/Coin_of_Qabus%2C_minted_in_Jurjan_%28Gorgan%29.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Qabus,_minted_in_Jurjan_(Gorgan).jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s14","g":"Iran to 1200","d":"Great Seljuks","r":"Muhammad Alp Arslan","den":"Gold dinar","m":"Herat","t":"AH 462 (AD 1069/70)","n":"Alp Arslan bears the title Shahinshah.","size":"22 mm, 1.90 g","ref":"Album 1671","img":["https://upload.wikimedia.org/wikipedia/commons/8/83/Dinar_of_Muhammad_Alp_Arslan%2C_AH_455-465.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Muhammad_Alp_Arslan,_AH_455-465.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s62","g":"Iran to 1200","d":"Great Seljuks","r":"Malik Shah I","den":"Gold dinar","m":"Uncertain","t":"AH 484 (AD 1091/2)","n":"Names the caliph al-Muqtadi and the title al-sultan al-mu'azzam.","size":"2.90 g","ref":"Album 1674","img":["https://upload.wikimedia.org/wikipedia/commons/7/74/Dinar_of_Malik_Shah_I%2C_AH_465-485.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Malik_Shah_I,_AH_465-485.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s19","g":"Turkmen and Mongol","d":"Artuqids of Mardin","r":"Qutb al-Din Il-Ghazi II","den":"Copper dirham","m":"Unlisted, possibly Mardin","t":"AH 579 (AD 1183/4)","n":"Two facing Byzantine-style busts, resembling coins of Heraclius and his son.","size":"33 mm, 15.26 g","ref":"Album 1828.2","img":["https://upload.wikimedia.org/wikipedia/commons/0/0f/Dirham_issued_by_Artuqid_ruler_Qutb_al-Din_Il-Ghazi_II.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirham_issued_by_Artuqid_ruler_Qutb_al-Din_Il-Ghazi_II.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s67","g":"Turkmen and Mongol","d":"Artuqids of Kayfa and Amid","r":"Nasir al-Din Mahmud","den":"Copper dirham","m":"Hisn Kayfa","t":"AH 610 (AD 1213/14)","n":"Double-headed eagle.","size":"29 mm, 7.28 g","ref":"Album 1823.1","img":["https://upload.wikimedia.org/wikipedia/commons/f/f6/Dirham_of_Nasir_al-Din_Mahmud%2C_AH_610.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirham_of_Nasir_al-Din_Mahmud,_AH_610.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s21","g":"Turkmen and Mongol","d":"Mongols, Great Khans","r":"Chingiz (Genghis) Khan","den":"Gold dinar","m":"Ghazna","t":"AH 618 (AD 1221/2)","n":"The Abbasid caliph is named on one side and Chingiz Khan on the other.","size":"24 mm, 3.36 g","ref":"Album 1964","img":["https://upload.wikimedia.org/wikipedia/commons/f/f3/Gold_coin_of_Genghis_Khan%2C_struck_at_the_Ghazna_%28Ghazni%29_mint.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_coin_of_Genghis_Khan,_struck_at_the_Ghazna_(Ghazni)_mint.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s97","g":"Turkmen and Mongol","d":"Mongols, Great Khans (Georgia)","r":"Davit VII Ulu under Möngke","den":"Silver dirham","m":"Tiflis","t":"AH 650 (AD 1252/3)","n":"Legend includes \"by the power of Heaven\".","size":"2.82 g","ref":"","img":["https://upload.wikimedia.org/wikipedia/commons/5/56/Georgian_Issue_of_Davit_VII_Ulu.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Georgian_Issue_of_Davit_VII_Ulu.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 3.0"},
+{"id":"s104","g":"Turkmen and Mongol","d":"Ilkhanids","r":"Time of Abaqa","den":"Silver dirham","m":"Tiflis (attributed)","t":"AH 663 (AD 1265, attributed)","n":"The qa'an al-'adil type; anonymous.","size":"20 mm, 2.76 g","ref":"Album 2134","img":["https://upload.wikimedia.org/wikipedia/commons/7/79/Silver_dirham_of_Abaqa_Khan_struck_at_the_Tiflis_mint.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Silver_dirham_of_Abaqa_Khan_struck_at_the_Tiflis_mint.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s96","g":"Turkmen and Mongol","d":"Jalayirids","r":"Shaykh Hasan","den":"Gold dinar","m":"Baghdad","t":"AH 754? (AD 1353/4)","n":"","size":"21 mm, 9.72 g","ref":"","img":["https://upload.wikimedia.org/wikipedia/commons/5/55/Jalayrids._Shaykh_Hasan._AH_736-757_AD_1335-1356._AV_Dinar_%2821mm%2C_9.72_g%2C_10h%29._Baghdad_mint._Dated_AH_754%3F_%28AD_1353-4%29.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Jalayrids._Shaykh_Hasan._AH_736-757_AD_1335-1356._AV_Dinar_(21mm,_9.72_g,_10h)._Baghdad_mint._Dated_AH_754%3F_(AD_1353-4).jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s111","g":"Turkmen and Mongol","d":"Sufids of Khwarizm","r":"Time of Yusuf","den":"Gold fractional dinar","m":"Khwarizm","t":"AH 775 (AD 1373/4)","n":"","size":"13 mm, 1.13 g","ref":"Album A2066","img":["https://upload.wikimedia.org/wikipedia/commons/e/e6/Coin_of_Sufid_ruler_Yusuf_struck_at_the_Khwarezm_mint.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Sufid_ruler_Yusuf_struck_at_the_Khwarezm_mint.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s126","g":"Later Iran and Central Asia","d":"Safavids","r":"Isma'il I","den":"Gold ashrafi","m":"Tabriz","t":"AH 926 (AD 1519/20)","n":"","size":"17 mm, 3.54 g","ref":"Album 2569","img":["https://upload.wikimedia.org/wikipedia/commons/0/03/Coin_of_Shah_Ismail_I%2C_minted_in_Tabriz.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Shah_Ismail_I,_minted_in_Tabriz.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s35","g":"Later Iran and Central Asia","d":"Safavids","r":"Isma'il I","den":"Silver shahi","m":"Herat","t":"AH 916 (AD 1510/1)","n":"","size":"30 mm, 9.19 g","ref":"Album 2576","img":["https://upload.wikimedia.org/wikipedia/commons/c/c7/Coin_of_Ismail_I%2C_minted_in_Herat.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Ismail_I,_minted_in_Herat.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s129","g":"Later Iran and Central Asia","d":"Safavids","r":"Tahmasp I","den":"Gold mithqal","m":"Tabriz","t":"AH 934 (AD 1527/8)","n":"","size":"19 mm, 4.64 g","ref":"Album 2590","img":["https://upload.wikimedia.org/wikipedia/commons/9/97/Coin_of_Tahmasp_I%2C_minted_in_Tabriz.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Tahmasp_I,_minted_in_Tabriz.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s37","g":"Later Iran and Central Asia","d":"Safavids","r":"Muhammad Khudabanda","den":"Gold mithqal","m":"Qazwin","t":"AH 987 (AD 1579/80)","n":"","size":"19.5 mm, 4.58 g","ref":"Album 2616.2","img":["https://upload.wikimedia.org/wikipedia/commons/e/ed/Coin_of_Mohammad_Khodabanda%2C_minted_in_Qazvin.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Mohammad_Khodabanda,_minted_in_Qazvin.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s110","g":"Later Iran and Central Asia","d":"Safavids","r":"Safi II (Sulayman I)","den":"Silver abbasi","m":"Sistan","t":"AH 1086 (AD 1675/6)","n":"","size":"24 mm, 7.25 g","ref":"Album 2660","img":["https://upload.wikimedia.org/wikipedia/commons/e/ee/Silver_abbasi_of_Suleiman_I%2C_struck_at_the_Sistan_mint.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Silver_abbasi_of_Suleiman_I,_struck_at_the_Sistan_mint.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s101","g":"Later Iran and Central Asia","d":"Safavids","r":"Husayn I","den":"Silver 5 shahis","m":"Tiflis","t":"AH 1129 (AD 1716/17)","n":"Rectangular flan.","size":"27 mm, 8.67 g","ref":"Album 2677.2","img":["https://upload.wikimedia.org/wikipedia/commons/8/8b/Safavid_shahis_of_Sultan_Husayn%2C_struck_at_the_Tiflis_mint.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Safavid_shahis_of_Sultan_Husayn,_struck_at_the_Tiflis_mint.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s36","g":"Later Iran and Central Asia","d":"Safavids","r":"Tahmasp II","den":"Silver abbasi","m":"Nakhjawan","t":"AH 1135 (AD 1722/3)","n":"","size":"26 mm, 5.41 g","ref":"Album 2689.1","img":["https://upload.wikimedia.org/wikipedia/commons/c/c7/Coin_of_Tahmasp_II%2C_minted_in_Nakhjavan_%28Nakhchivan%29.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Tahmasp_II,_minted_in_Nakhjavan_(Nakhchivan).jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s86","g":"Later Iran and Central Asia","d":"Afsharids","r":"Nadir Shah","den":"Silver double rupee","m":"Lahore","t":"AH 1152 (AD 1739/40)","n":"","size":"26.5 mm, 22.96 g","ref":"Album 2743","img":["https://upload.wikimedia.org/wikipedia/commons/2/2d/Afsharids._Nadir_Shah._As_king%2C_AH_1148-1160%2C_AD_1736-1747._AR_Double-Rupi_%2826.5mm%2C_22.96_g%2C_9h%29._Lahore_mint._Dated_AH_1152_%28AD_1739%E2%80%9340%29._Near_EF._%28317_1%29.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Afsharids._Nadir_Shah._As_king,_AH_1148-1160,_AD_1736-1747._AR_Double-Rupi_(26.5mm,_22.96_g,_9h)._Lahore_mint._Dated_AH_1152_(AD_1739%E2%80%9340)._Near_EF._(317_1).jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s114","g":"Later Iran and Central Asia","d":"Afsharids","r":"Ibrahim","den":"Silver 6 shahi","m":"Astarabad","t":"AH 1162 (AD 1748/9)","n":"","size":"17 mm, 6.93 g","ref":"Album 2765","img":["https://upload.wikimedia.org/wikipedia/commons/0/00/Coin_of_Ebrahim_Afshar%2C_struck_at_the_Astarabad_mint.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Ebrahim_Afshar,_struck_at_the_Astarabad_mint.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s132","g":"Later Iran and Central Asia","d":"Zands","r":"Muhammad Karim Khan","den":"Gold ashrafi","m":"Isfahan","t":"AH 1168 (AD 1755/6)","n":"","size":"23 mm, 11.01 g","ref":"cf. Album 2787","img":["https://upload.wikimedia.org/wikipedia/commons/f/f5/Coin_of_Karim_Khan_Zand%2C_minted_in_Isfahan.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Karim_Khan_Zand,_minted_in_Isfahan.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s133","g":"Later Iran and Central Asia","d":"Zands","r":"Muhammad Karim Khan","den":"Silver abbasi","m":"Shiraz","t":"AH 1171 (AD 1757/8)","n":"The mint has the epithet Dar al-'ilm.","size":"21 mm, 4.60 g","ref":"Album 2799","img":["https://upload.wikimedia.org/wikipedia/commons/4/42/Coin_of_Karim_Khan_Zand%2C_minted_in_Shiraz.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Coin_of_Karim_Khan_Zand,_minted_in_Shiraz.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s107","g":"Later Iran and Central Asia","d":"Khanate of Khokand (Minghs)","r":"Muhammad Khudayar","den":"Silver tenga","m":"Khoqand","t":"AH 1279 (AD 1862/3)","n":"","size":"15 mm, 2.81 g","ref":"Album 3069","img":["https://upload.wikimedia.org/wikipedia/commons/8/85/Silver_tenga_of_Muhammad_Khudayar.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Silver_tenga_of_Muhammad_Khudayar.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s22","g":"Ottoman, Yemen and India","d":"Ottoman Empire","r":"Sulayman I","den":"Gold sultani","m":"Misr (Cairo)","t":"AH 926 (AD 1520)","n":"AH 926 is the year of the sultan's accession.","size":"19 mm, 3.16 g","ref":"Album 1317","img":["https://upload.wikimedia.org/wikipedia/commons/5/5f/Gold_coin_of_Suleiman_the_Magnificent%2C_struck_at_the_Cairo_mint.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_coin_of_Suleiman_the_Magnificent,_struck_at_the_Cairo_mint.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s69","g":"Ottoman, Yemen and India","d":"Ottoman Empire","r":"Sulayman I","den":"Gold sultani","m":"Sidraqapsi (Sidrekapsi)","t":"AH 926 (AD 1520)","n":"","size":"18 mm, 3.54 g","ref":"Album 1317","img":["https://upload.wikimedia.org/wikipedia/commons/6/6f/Sultani_of_Suleiman_I%2C_1520.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Sultani_of_Suleiman_I,_1520.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s68","g":"Ottoman, Yemen and India","d":"Ottoman Empire","r":"Mehmed V Rashad","den":"Gold 100 kurush","m":"Kosova (mint visit issue)","t":"AH 1327, regnal year 3 (AD 1911)","n":"Tughra within a wreath; \"Reshad\" to its right.","size":"22 mm, 7.19 g","ref":"","img":["https://upload.wikimedia.org/wikipedia/commons/7/76/Lira_of_Mehmed_V%2C_1911.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Lira_of_Mehmed_V,_1911.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s80","g":"Ottoman, Yemen and India","d":"Zaydi imams of Yemen (Rassids)","r":"al-Hadi ila'l-Haqq Yahya","den":"Gold dinar","m":"Sa'da","t":"AH 298 (AD 910/11)","n":"","size":"22 mm, 2.90 g","ref":"Album 1065","img":["https://upload.wikimedia.org/wikipedia/commons/5/5d/Dinar_of_al-Hadi_ila%27l-Haqq%2C_AH_298.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_al-Hadi_ila'l-Haqq,_AH_298.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s42","g":"Ottoman, Yemen and India","d":"Delhi Sultanate (Khaljis)","r":"Jalal al-Din Firuz","den":"Gold tanka","m":"Delhi","t":"AH 691 (AD 1291/2)","n":"Still names the caliph al-Musta'sim, who had died in 1258.","size":"10.95 g","ref":"","img":["https://upload.wikimedia.org/wikipedia/commons/0/00/Islamic_Sultanates._Delhi_%28Khaljis%29._Jalal_al_Din_Firuz._1290-1296_AD._AV_Tanka_%2810.95_gm%29._Delhi_mint._Dated_AH_691_%281291-2_AD%29._Legend_citing_the_sultan_Legend_citing_the_caliph_al_Must%27asim.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Islamic_Sultanates._Delhi_(Khaljis)._Jalal_al_Din_Firuz._1290-1296_AD._AV_Tanka_(10.95_gm)._Delhi_mint._Dated_AH_691_(1291-2_AD)._Legend_citing_the_sultan_Legend_citing_the_caliph_al_Must'asim.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s92","g":"Ottoman, Yemen and India","d":"Delhi Sultanate (Suri)","r":"Sikandar Shah","den":"Silver rupee","m":"Lahore","t":"AH 961 (AD 1554/5)","n":"","size":"23 mm, 11.16 g","ref":"","img":["https://upload.wikimedia.org/wikipedia/commons/b/b4/INDIA%2C_Islamic_Sultanates._Delhi._Sikandar_Shah._AH_961%28%3F%29-962%2C_AD_1554%28%3F%29-1555._AR_Rupee_%2823mm%2C_11.16_g%2C_5h%29._Lahore_mint._Dated_AH_961_%28AD_1554%E2%80%935%29_%28602_2%29.jpg"],"page":"https://commons.wikimedia.org/wiki/File:INDIA,_Islamic_Sultanates._Delhi._Sikandar_Shah._AH_961(%3F)-962,_AD_1554(%3F)-1555._AR_Rupee_(23mm,_11.16_g,_5h)._Lahore_mint._Dated_AH_961_(AD_1554%E2%80%935)_(602_2).jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"}];
+const KEY='coincards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20;
+const $=i=>document.getElementById(i);
+let S={own:[],box:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.own)&&x.box)S=x}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const all=()=>DECK.concat(S.own);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const web=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
+const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/DAY)};
+const link=(u,t)=>{const a=el('a',t);a.href=u;a.target='_blank';a.rel='noopener';return a};
+
+function pictures(box,c,shown){
+  box.replaceChildren();
+  c.img.map(web).filter(Boolean).forEach((u,i)=>{
+    const b=el('button'),m=el('img');b.type='button';b.setAttribute('aria-label','Enlarge coin image '+(i+1));
+    m.alt='Coin to identify';
+    m.onerror=()=>{const f=el('div',null,'fail');f.append(el('p','The picture did not load. You may be offline, or its website may not allow it to appear in other apps.'));
+      if(web(c.page)){const p=el('p');p.append(link(web(c.page),shown?'Open the coin’s page':'Open the coin’s page (this shows the answer)'));f.append(p)}b.replaceWith(f)};
+    b.onclick=()=>{const z=$('zoom');z.querySelector('img')?.remove();const g=el('img');g.src=u;g.alt='Enlarged coin';z.prepend(g);z.hidden=false;z.scrollTo(0,0);z.querySelector('button').focus()};
+    m.src=u;b.append(m);box.append(b)});
+}
+$('zoom').querySelector('button').onclick=()=>{$('zoom').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').hidden=true});
+
+function identify(box,c){
+  box.replaceChildren(el('p',c.r,'name'));
+  const d=el('dl');[['Dynasty',c.d],['Type',c.den],['Mint',c.m],['Date',c.t],['Size',c.size],['Reference',c.ref]].forEach(([k,v])=>{if(v)d.append(el('dt',k),el('dd',v))});box.append(d);
+  if(c.n)box.append(el('p',c.n,'note'));
+  const p=el('p',c.cr?'Photograph: '+c.cr+' ':'','credit');if(web(c.page))p.append(link(web(c.page),'View source page'));box.append(p);
+}
+
+const inDeck=()=>{const g=$('deck').value;return all().filter(c=>!g||c.g===g)};
+const due=c=>S.box[c.id]&&S.box[c.id][1]<=today();
+function home(){
+  const g=$('deck').value,n=new Map();all().forEach(c=>n.set(c.g,(n.get(c.g)||0)+1));
+  $('deck').replaceChildren();const o=(v,t)=>{const x=el('option',t);x.value=v;$('deck').append(x)};
+  o('','All coins ('+all().length+')');n.forEach((k,v)=>o(v,v+' ('+k+')'));$('deck').value=n.has(g)?g:'';
+  $('groups').replaceChildren(...['My Zeno coins',...n.keys()].filter((x,i,a)=>a.indexOf(x)===i).map(x=>{const y=el('option');y.value=x;return y}));
+  count();['play','done'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
+}
+function count(){const c=inDeck();const v=[[c.filter(due).length,'to review'],[c.filter(x=>!S.box[x.id]).length,'not yet seen'],[c.filter(x=>S.box[x.id]&&S.box[x.id][0]>=3).length,'well known']];
+  $('stats').replaceChildren(...v.map(([a,b])=>{const d=el('div');d.append(el('b',a),el('span',b));return d}));$('none').hidden=true}
+$('deck').onchange=count;
+
+let Q=[],now=null,total=0,right=0,seen=null;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function begin(){
+  const c=inDeck();let q=mix(c.filter(due)).concat(mix(c.filter(x=>!S.box[x.id]))).slice(0,SIZE);
+  if(!q.length)q=mix(c.slice()).slice(0,SIZE);
+  if(!q.length){$('none').textContent='This deck is empty.';$('none').hidden=false;return}
+  Q=q;total=q.length;right=0;seen=new Set();$('start').hidden=$('done').hidden=true;$('play').hidden=false;next();
+}
+function next(){
+  if(!Q.length){$('play').hidden=true;$('done').hidden=false;$('score').textContent='You identified '+right+' of '+total+' at the first attempt.';return}
+  now=Q.shift();$('prog').style.width=100*(total-new Set([now,...Q]).size)/total+'%';
+  pictures($('coins'),now,false);$('ask').hidden=false;$('answer').hidden=true;scrollTo(0,0);
+}
+function mark(ok){
+  const first=!seen.has(now.id),b=(S.box[now.id]||[0])[0];
+  if(first){seen.add(now.id);if(ok)right++;const n=ok?Math.min(b+1,5):0;S.box[now.id]=[n,today()+GAP[n]]}
+  if(!ok)Q.splice(Math.min(3,Q.length),0,now);
+  keep();next();
+}
+$('go').onclick=begin;$('again').onclick=home;$('stop').onclick=home;
+$('reveal').onclick=()=>{identify($('ident'),now);$('ask').hidden=true;$('answer').hidden=false};
+$('missed').onclick=()=>mark(false);$('knew').onclick=()=>mark(true);
+
+let open=null,editing=null;
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f'’‘]/g,'').toLowerCase();
+function browse(){
+  $('detail').hidden=true;$('list').hidden=false;const q=flat($('find').value.trim());
+  const r=all().filter(c=>flat([c.r,c.d,c.den,c.m,c.t,c.g].join(' ')).includes(q));
+  $('list').replaceChildren(...(r.length?r.map(c=>{const l=el('li'),b=el('button');b.append(el('b',c.r),el('span',[c.d,c.den,c.m,c.t].filter(Boolean).join(', ')));b.onclick=()=>detail(c);l.append(b);return l}):[el('li','No coins match that search.')]));
+}
+function detail(c){open=c;$('list').hidden=true;$('detail').hidden=false;pictures($('dcoins'),c,true);identify($('dident'),c);$('own').hidden=!S.own.includes(c);$('del').textContent='Delete';scrollTo(0,0)}
+$('find').oninput=browse;$('back').onclick=browse;
+$('del').onclick=()=>{if($('del').textContent==='Delete'){$('del').textContent='Tap again to delete';return}S.own=S.own.filter(c=>c!==open);delete S.box[open.id];keep();browse()};
+const F={fr:'r',fd:'d',fden:'den',fm:'m',ft:'t',fg:'g',fn:'n',fc:'cr',page:'page'};
+function clear(){editing=null;const g=$('fg').value;$('form').reset();$('fg').value=g||'My Zeno coins';$('ftitle').textContent='Add a coin';$('cancel').hidden=true}
+$('edit').onclick=()=>{const c=open;show('add');editing=c;for(const k in F)$(k).value=c[F[k]]||'';$('img1').value=c.img[0]||'';$('img2').value=c.img[1]||'';$('ftitle').textContent='Edit coin';$('cancel').hidden=false};
+$('cancel').onclick=clear;
+$('form').onsubmit=e=>{e.preventDefault();
+  if(!web($('img1').value)){$('msg').textContent='The image address must begin with http.';return}
+  const c=editing||{id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+  for(const k in F)c[F[k]]=$(k).value.trim();c.g=c.g||'My Zeno coins';c.img=[$('img1').value.trim(),$('img2').value.trim()].filter(Boolean);
+  if(!editing)S.own.push(c);const ok=keep();clear();show('coinsview');detail(c);if(!ok){show('add');$('msg').textContent='This device refused to store the coin. Private browsing may be on.'}};
+$('save').onclick=async()=>{
+  const f=new File([JSON.stringify(S,null,1)],'coin-cards-backup.json',{type:'application/json'});
+  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);$('msg').textContent='Backup file saved.'};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const x=JSON.parse(await f.text());if(!Array.isArray(x.own)||typeof x.box!=='object'||!x.box)throw 0;
+    const m=new Map(S.own.map(c=>[c.id,c]));let n=0;
+    x.own.forEach(c=>{if(c&&typeof c.id==='string'&&Array.isArray(c.img)){const y={id:c.id,img:c.img.map(String)};for(const k of Object.values(F))y[k]=String(c[k]||'');m.set(c.id,y);n++}});
+    S.own=[...m.values()];for(const k in x.box){const v=x.box[k];if(Array.isArray(v)&&v.every(Number.isFinite)&&v.length===2&&(!S.box[k]||v[1]>S.box[k][1]))S.box[k]=v}
+    $('msg').textContent=keep()?'Loaded '+n+' of your coins, with progress.':'This device refused to store the file.'}
+  catch(e){$('msg').textContent='That file is not a coin cards backup.'}};
+
+function show(v){for(const s of ['practise','coinsview','add'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('msg').textContent='';if(v!=='add'&&editing)clear();if(v==='practise'&&$('play').hidden)home();if(v==='coinsview')browse();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+show('practise');
+}
+</script>
+</body>
+</html>
