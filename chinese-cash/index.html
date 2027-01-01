@@ -133,14 +133,18 @@ function pictures(box,c,shown){
 $('zoom').querySelector('button').onclick=()=>{$('zoom').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').hidden=true});
 
+// The catalogue's name for each coin: a reign title, a ruler, or neither.
+const who=c=>/^anonymous/i.test(c.r)?'None (anonymous issue)':/^(late period|later castings|later cash coins|republic)$/i.test(c.r)?'None stated':c.r.replace(/^temp\. /i,'Time of ');
 function identify(box,c){
   box.replaceChildren(el('p',c.r,'name'));
-  const d=el('dl');[['Dynasty or state',c.d],['Type',c.den],['Mint',c.m],['Date',c.t],['Size',c.size],['Reference',c.ref]].forEach(([k,v])=>{if(v)d.append(el('dt',k),el('dd',v))});box.append(d);
+  const d=el('dl');[['Dynasty or state',c.d],[S.own.includes(c)?'Reign title or type':'Reign title or ruler',who(c)],['Type',c.den],['Mint',c.m],['Date',c.t],['Size',c.size],['Reference',c.ref]].forEach(([k,v])=>{if(v)d.append(el('dt',k),el('dd',v))});box.append(d);
   if(c.n)box.append(el('p',c.n,'note'));
   const p=el('p',c.cr?'Photograph: '+c.cr+' ':'','credit');if(web(c.page))p.append(link(web(c.page),'View source page'));box.append(p);
 }
 
-const inGroup=()=>{const g=$('deck').value;return all().filter(c=>!g||c.g===g)};
+// "Pre-Qing" combines every album deck listed before the first Qing deck.
+const PRE='*pre-qing',preDecks=()=>new Set(GROUPS.slice(0,Math.max(0,GROUPS.findIndex(g=>/^Qing/.test(g)))));
+const inGroup=()=>{const g=$('deck').value,p=g===PRE&&preDecks();return all().filter(c=>!g||(p?p.has(c.g):c.g===g))};
 const inDeck=()=>{const d=$('dyn').value,m=$('metal').value;return inGroup().filter(c=>(!d||c.d===d)&&(!m||metal(c)===m))};
 const due=c=>S.box[c.id]&&S.box[c.id][1]<=today();
 const opt=(p,v,t)=>{const x=el('option',t);x.value=v;p.append(x)};
@@ -149,9 +153,10 @@ const num=n=>n.toLocaleString('en-GB');
 function refill(id,first,l,f){const s=$(id),v=s.value,n=tally(l,f);s.replaceChildren();opt(s,'',first);[...n.keys()].sort((a,b)=>a.localeCompare(b)).forEach(k=>opt(s,k,k+' ('+num(n.get(k))+')'));s.value=n.has(v)?v:''}
 function home(){
   const v=$('deck').value,n=tally(all(),c=>c.g),s=$('deck');s.replaceChildren();opt(s,'','All coins ('+num(all().length)+')');
+  const early=preDecks(),pre=all().filter(c=>early.has(c.g)).length;if(pre)opt(s,PRE,'Pre-Qing: all dynasties ('+num(pre)+')');
   const mine=[...n.keys()].filter(k=>!START.has(k)&&!GROUPS.includes(k));
   [['Starter deck',[...START]],['Stephen Album Rare Coins',GROUPS],['My coins',mine]].forEach(([t,ks])=>{ks=ks.filter(k=>n.has(k));if(!ks.length)return;const g=el('optgroup');g.label=t;ks.forEach(k=>opt(g,k,k+' ('+num(n.get(k))+')'));s.append(g)});
-  s.value=n.has(v)?v:'';$('groups').replaceChildren(...['My cash coins',...mine].filter((x,i,a)=>a.indexOf(x)===i).map(x=>{const y=el('option');y.value=x;return y}));
+  s.value=n.has(v)||(v===PRE&&pre)?v:'';$('groups').replaceChildren(...['My cash coins',...mine].filter((x,i,a)=>a.indexOf(x)===i).map(x=>{const y=el('option');y.value=x;return y}));
   narrow();['play','done'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
 }
 function narrow(){refill('dyn','All',inGroup(),c=>c.d);metals()}
