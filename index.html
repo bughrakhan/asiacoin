@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Islamic coin cards</title>
+<title>Asian coin cards</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,13 +53,16 @@ section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.nex
 </style>
 </head>
 <body>
-<header><h1>Islamic coin cards</h1></header>
+<header><h1>Asian coin cards</h1></header>
 <main>
 <section id="practise">
   <div id="start">
     <h2>Practise</h2><p>Identify the coin, reveal the answer, and mark yourself.</p>
     <div class="stats" id="stats"></div>
     <label for="deck">Deck</label><select id="deck"></select>
+    <label for="dyn">Dynasty or state</label><select id="dyn"></select>
+    <label for="metal">Metal</label><select id="metal"></select>
+    <p id="wait" class="soft" role="status" style="margin-top:14px">Loading the Stephen Album collection…</p>
     <div class="row"><button class="main" id="go">Start</button></div>
     <p id="none" class="soft" hidden style="margin-top:14px"></p>
   </div>
@@ -68,14 +71,14 @@ section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.nex
     <div class="coins" id="coins"></div>
     <div id="ask"><p class="name">What is this coin?</p><p class="soft" style="margin-top:6px">Consider the dynasty, ruler, denomination, mint and date.</p><div class="row"><button class="main" id="reveal">Reveal identification</button></div></div>
     <div id="answer" hidden><div id="ident"></div><div class="row"><button class="miss" id="missed">Missed it</button><button class="main" id="knew">Knew it</button></div></div>
-    <div class="row"><button id="stop">End session</button></div>
+    <div class="row"><button id="skip">Skip</button><button id="stop">End session</button></div>
   </div>
   <div id="done" hidden><h2>Session complete</h2><p id="score"></p><div class="row"><button class="main" id="again">Continue</button></div></div>
 </section>
 <section id="coinsview" hidden>
   <h2>All coins</h2>
   <label for="find">Search</label><input id="find" type="search" placeholder="Ruler, mint, dynasty or year" autocomplete="off">
-  <ul class="list" id="list"></ul>
+  <p id="hits" class="soft" style="margin-top:10px"></p><ul class="list" id="list"></ul><div class="row" id="morerow" hidden><button id="more">Show more</button></div>
   <div id="detail" hidden><div class="row" style="margin:14px 0"><button id="back">Back to all coins</button></div><div class="coins" id="dcoins"></div><div id="dident"></div><div class="row" id="own"><button id="edit">Edit</button><button class="miss" id="del">Delete</button></div></div>
 </section>
 <section id="add" hidden>
@@ -123,14 +126,14 @@ const DECK=[{"id":"s34","g":"Umayyad","d":"Umayyad Caliphate (Arab-Sasanian)","r
 {"id":"s52","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Mu'tamid","den":"Gold dinar","m":"San'a","t":"AH 271 (AD 884/5)","n":"Cites the heir al-Muwaffaq and the vizier Dhu'l-Wizaratayn.","size":"21 mm, 2.87 g","ref":"Album 223","img":["https://upload.wikimedia.org/wikipedia/commons/3/32/Dinar_of_al-Mu%27tamid%2C_AH_271.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_al-Mu'tamid,_AH_271.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
 {"id":"s100","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Muqtadir","den":"Gold dinar","m":"San'a","t":"AH 298 (AD 910/11)","n":"","size":"20 mm, 2.92 g","ref":"Album 245","img":["https://upload.wikimedia.org/wikipedia/commons/f/f2/Dinar_of_al-Muqtadir%2C_AH_298.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_al-Muqtadir,_AH_298.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
 {"id":"s51","g":"Abbasid","d":"Abbasid Caliphate","r":"al-Muttaqi","den":"Silver dirham","m":"Surra man ra'a (Samarra)","t":"AH 329 (AD 940/1)","n":"Cites the chief amir Bajkam.","size":"26 mm, 3.18 g","ref":"Album 258","img":["https://upload.wikimedia.org/wikipedia/commons/f/f1/Dirham_of_al-Muttaqi.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dirham_of_al-Muttaqi.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
-{"id":"s58","g":"Egypt and Syria","d":"Tulunids","r":"Ahmad ibn Tulun","den":"Gold dinar","m":"Misr (Fustat)","t":"AH 268 (AD 881/2)","n":"Standard Abbasid design, with Ahmad ibn Tulun named below the caliph.","size":"24 mm, 4.13 g","ref":"Album 661","img":["https://upload.wikimedia.org/wikipedia/commons/6/64/Dinar_of_Ahmad_bin_Tulun%2C_AH_268.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Ahmad_bin_Tulun,_AH_268.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
-{"id":"s9","g":"Egypt and Syria","d":"Tulunids","r":"Khumarawayh ibn Ahmad","den":"Gold dinar","m":"Misr (Egypt)","t":"AH 272 (AD 885/6)","n":"Cites the caliph al-Mu'tamid and the heir al-Mufawwid.","size":"21 mm, 4.05 g","ref":"Album 664.1","img":["https://upload.wikimedia.org/wikipedia/commons/d/d9/Gold_dinar_of_Khumarawayh_ibn_Ahmad.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_Khumarawayh_ibn_Ahmad.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
-{"id":"s8","g":"Egypt and Syria","d":"Tulunids","r":"Harun ibn Khumarawayh","den":"Gold dinar","m":"Halab (Aleppo)","t":"AH 284 (AD 896/7)","n":"","size":"21 mm, 3.86 g","ref":"Album 667","img":["https://upload.wikimedia.org/wikipedia/commons/1/1c/Gold_dinar_of_Harun_ibn_Khumarawayh.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_Harun_ibn_Khumarawayh.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
-{"id":"s55","g":"Egypt and Syria","d":"Ikhshidids","r":"Muhammad al-Ikhshid","den":"Gold dinar","m":"Filastin","t":"AH 333 (AD 944)","n":"","size":"23 mm, 3.42 g","ref":"Album 674","img":["https://upload.wikimedia.org/wikipedia/commons/4/43/Dinar_of_Muhammad_al-Ikhshid.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Muhammad_al-Ikhshid.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
-{"id":"s73","g":"Egypt and Syria","d":"Ikhshidids","r":"Abu'l-Qasim Unujur","den":"Gold dinar","m":"Filastin (al-Ramla)","t":"AH 337 (AD 948/9)","n":"The ruler is named in the field; single Arabic letters stand above and below.","size":"22 mm, 3.51 g","ref":"Album 676","img":["https://upload.wikimedia.org/wikipedia/commons/3/38/Dinar_of_Abu%27l-Qasim_Unujur%2C_AH_337.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Abu'l-Qasim_Unujur,_AH_337.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
-{"id":"s74","g":"Egypt and Syria","d":"Ikhshidids","r":"Abu'l-Fawaris Ahmad","den":"Gold dinar","m":"Filastin","t":"AH 358 (AD 968/9)","n":"Also names al-Hasan ibn 'Ubayd Allah in the field.","size":"23 mm, 3.91 g","ref":"Album 682","img":["https://upload.wikimedia.org/wikipedia/commons/e/eb/Dinar_of_Abu%27l-Fawaris_Ahmad%2C_AH_358.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Abu'l-Fawaris_Ahmad,_AH_358.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
-{"id":"s70","g":"Egypt and Syria","d":"Qarmatids","r":"al-Hasan ibn Ahmad","den":"Gold dinar","m":"Filastin (al-Ramla)","t":"AH 361 (AD 971/2)","n":"Look for al-sada al-ru'asa, \"the chief sayyids\", in the field.","size":"22 mm, 3.27 g","ref":"Album 684","img":["https://upload.wikimedia.org/wikipedia/commons/e/e8/Qarmatian_dinar_of_al-Hasan_ibn_Ahmad%2C_AH_361.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Qarmatian_dinar_of_al-Hasan_ibn_Ahmad,_AH_361.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
-{"id":"s50","g":"Egypt and Syria","d":"Hamdanids","r":"Nasir al-Dawla, with Sayf al-Dawla","den":"Gold dinar","m":"Madinat al-Salam (Baghdad)","t":"AH 331 (AD 943/4)","n":"","size":"","ref":"cf. Album 747","img":["https://upload.wikimedia.org/wikipedia/commons/8/8d/Hamdanid_gold_dinar%2C_Nasir_al-Dawla_and_Sayf_al-Dawla.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Hamdanid_gold_dinar,_Nasir_al-Dawla_and_Sayf_al-Dawla.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s58","g":"Early Egypt and Syria","d":"Tulunids","r":"Ahmad ibn Tulun","den":"Gold dinar","m":"Misr (Fustat)","t":"AH 268 (AD 881/2)","n":"Standard Abbasid design, with Ahmad ibn Tulun named below the caliph.","size":"24 mm, 4.13 g","ref":"Album 661","img":["https://upload.wikimedia.org/wikipedia/commons/6/64/Dinar_of_Ahmad_bin_Tulun%2C_AH_268.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Ahmad_bin_Tulun,_AH_268.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s9","g":"Early Egypt and Syria","d":"Tulunids","r":"Khumarawayh ibn Ahmad","den":"Gold dinar","m":"Misr (Egypt)","t":"AH 272 (AD 885/6)","n":"Cites the caliph al-Mu'tamid and the heir al-Mufawwid.","size":"21 mm, 4.05 g","ref":"Album 664.1","img":["https://upload.wikimedia.org/wikipedia/commons/d/d9/Gold_dinar_of_Khumarawayh_ibn_Ahmad.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_Khumarawayh_ibn_Ahmad.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s8","g":"Early Egypt and Syria","d":"Tulunids","r":"Harun ibn Khumarawayh","den":"Gold dinar","m":"Halab (Aleppo)","t":"AH 284 (AD 896/7)","n":"","size":"21 mm, 3.86 g","ref":"Album 667","img":["https://upload.wikimedia.org/wikipedia/commons/1/1c/Gold_dinar_of_Harun_ibn_Khumarawayh.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_Harun_ibn_Khumarawayh.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
+{"id":"s55","g":"Early Egypt and Syria","d":"Ikhshidids","r":"Muhammad al-Ikhshid","den":"Gold dinar","m":"Filastin","t":"AH 333 (AD 944)","n":"","size":"23 mm, 3.42 g","ref":"Album 674","img":["https://upload.wikimedia.org/wikipedia/commons/4/43/Dinar_of_Muhammad_al-Ikhshid.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Muhammad_al-Ikhshid.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s73","g":"Early Egypt and Syria","d":"Ikhshidids","r":"Abu'l-Qasim Unujur","den":"Gold dinar","m":"Filastin (al-Ramla)","t":"AH 337 (AD 948/9)","n":"The ruler is named in the field; single Arabic letters stand above and below.","size":"22 mm, 3.51 g","ref":"Album 676","img":["https://upload.wikimedia.org/wikipedia/commons/3/38/Dinar_of_Abu%27l-Qasim_Unujur%2C_AH_337.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Abu'l-Qasim_Unujur,_AH_337.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s74","g":"Early Egypt and Syria","d":"Ikhshidids","r":"Abu'l-Fawaris Ahmad","den":"Gold dinar","m":"Filastin","t":"AH 358 (AD 968/9)","n":"Also names al-Hasan ibn 'Ubayd Allah in the field.","size":"23 mm, 3.91 g","ref":"Album 682","img":["https://upload.wikimedia.org/wikipedia/commons/e/eb/Dinar_of_Abu%27l-Fawaris_Ahmad%2C_AH_358.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_Abu'l-Fawaris_Ahmad,_AH_358.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s70","g":"Early Egypt and Syria","d":"Qarmatids","r":"al-Hasan ibn Ahmad","den":"Gold dinar","m":"Filastin (al-Ramla)","t":"AH 361 (AD 971/2)","n":"Look for al-sada al-ru'asa, \"the chief sayyids\", in the field.","size":"22 mm, 3.27 g","ref":"Album 684","img":["https://upload.wikimedia.org/wikipedia/commons/e/e8/Qarmatian_dinar_of_al-Hasan_ibn_Ahmad%2C_AH_361.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Qarmatian_dinar_of_al-Hasan_ibn_Ahmad,_AH_361.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
+{"id":"s50","g":"Early Egypt and Syria","d":"Hamdanids","r":"Nasir al-Dawla, with Sayf al-Dawla","den":"Gold dinar","m":"Madinat al-Salam (Baghdad)","t":"AH 331 (AD 943/4)","n":"","size":"","ref":"cf. Album 747","img":["https://upload.wikimedia.org/wikipedia/commons/8/8d/Hamdanid_gold_dinar%2C_Nasir_al-Dawla_and_Sayf_al-Dawla.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Hamdanid_gold_dinar,_Nasir_al-Dawla_and_Sayf_al-Dawla.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
 {"id":"s77","g":"Fatimid and the West","d":"Fatimids","r":"al-Mansur billah","den":"Gold dinar","m":"al-Mansuriya","t":"AH 338 (AD 949/50)","n":"","size":"23 mm, 4.15 g","ref":"Album 694","img":["https://upload.wikimedia.org/wikipedia/commons/8/88/Gold_dinar_of_al-Mansur%2C_al-Mansuriya%2C_AH_338.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Gold_dinar_of_al-Mansur,_al-Mansuriya,_AH_338.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
 {"id":"s72","g":"Fatimid and the West","d":"Fatimids","r":"al-Mu'izz li-Din Allah","den":"Gold dinar","m":"al-Mansuriya","t":"AH 343 (AD 954/5)","n":"","size":"23 mm, 4.12 g","ref":"Album 697.1","img":["https://upload.wikimedia.org/wikipedia/commons/b/bc/Dinar_of_al-Mu%27izz_li-Din_Allah%2C_AH_343.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Dinar_of_al-Mu'izz_li-Din_Allah,_AH_343.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. Public domain"},
 {"id":"s85","g":"Fatimid and the West","d":"Fatimids","r":"al-Mu'izz li-Din Allah","den":"Silver half dirham","m":"al-Mansuriya","t":"AH 357 (AD 967/8)","n":"Three concentric lines of legend around a central pellet.","size":"20 mm, 1.45 g","ref":"Album 699","img":["https://upload.wikimedia.org/wikipedia/commons/3/39/Half-dirham_of_a-Mu%27izz%2C_AH_357.jpg"],"page":"https://commons.wikimedia.org/wiki/File:Half-dirham_of_a-Mu'izz,_AH_357.jpg","cr":"Classical Numismatic Group (cngcoins.com), via Wikimedia Commons. CC BY-SA 2.5"},
@@ -178,8 +181,10 @@ const KEY='coincards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20;
 const $=i=>document.getElementById(i);
 let S={own:[],box:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.own)&&x.box)S=x}catch(e){}
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
-const all=()=>DECK.concat(S.own);
+const keep=()=>{pool=null;try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+let ALBUM=[],GROUPS=[];const START=new Set(DECK.map(c=>c.g));
+let pool=null;const all=()=>{if(pool)return pool;const p=DECK.concat(ALBUM),h=new Set(p.map(c=>c.id));return pool=p.concat(S.own.filter(c=>!h.has(c.id)))};
+const metal=c=>{const m=/^(gold|silver|copper|bronze|billon|lead|electrum|brass|tin|glass|nickel)/i.exec(c.den||'');return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():'Other'};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const web=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/DAY)};
@@ -205,30 +210,40 @@ function identify(box,c){
   const p=el('p',c.cr?'Photograph: '+c.cr+' ':'','credit');if(web(c.page))p.append(link(web(c.page),'View source page'));box.append(p);
 }
 
-const inDeck=()=>{const g=$('deck').value;return all().filter(c=>!g||c.g===g)};
+const inGroup=()=>{const g=$('deck').value;return all().filter(c=>!g||c.g===g)};
+const inDeck=()=>{const d=$('dyn').value,m=$('metal').value;return inGroup().filter(c=>(!d||c.d===d)&&(!m||metal(c)===m))};
 const due=c=>S.box[c.id]&&S.box[c.id][1]<=today();
+const opt=(p,v,t)=>{const x=el('option',t);x.value=v;p.append(x)};
+const tally=(l,f)=>{const n=new Map();l.forEach(c=>{const k=f(c);if(k)n.set(k,(n.get(k)||0)+1)});return n};
+const num=n=>n.toLocaleString('en-GB');
+function refill(id,first,l,f){const s=$(id),v=s.value,n=tally(l,f);s.replaceChildren();opt(s,'',first);[...n.keys()].sort((a,b)=>a.localeCompare(b)).forEach(k=>opt(s,k,k+' ('+num(n.get(k))+')'));s.value=n.has(v)?v:''}
 function home(){
-  const g=$('deck').value,n=new Map();all().forEach(c=>n.set(c.g,(n.get(c.g)||0)+1));
-  $('deck').replaceChildren();const o=(v,t)=>{const x=el('option',t);x.value=v;$('deck').append(x)};
-  o('','All coins ('+all().length+')');n.forEach((k,v)=>o(v,v+' ('+k+')'));$('deck').value=n.has(g)?g:'';
-  $('groups').replaceChildren(...['My Zeno coins',...n.keys()].filter((x,i,a)=>a.indexOf(x)===i).map(x=>{const y=el('option');y.value=x;return y}));
-  count();['play','done'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
+  const v=$('deck').value,n=tally(all(),c=>c.g),s=$('deck');s.replaceChildren();opt(s,'','All coins ('+num(all().length)+')');
+  const mine=[...n.keys()].filter(k=>!START.has(k)&&!GROUPS.includes(k));
+  [['Starter deck',[...START]],['Stephen Album Rare Coins',GROUPS],['My coins',mine]].forEach(([t,ks])=>{ks=ks.filter(k=>n.has(k));if(!ks.length)return;const g=el('optgroup');g.label=t;ks.forEach(k=>opt(g,k,k+' ('+num(n.get(k))+')'));s.append(g)});
+  s.value=n.has(v)?v:'';$('groups').replaceChildren(...['My Zeno coins',...mine].filter((x,i,a)=>a.indexOf(x)===i).map(x=>{const y=el('option');y.value=x;return y}));
+  narrow();['play','done'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
 }
+function narrow(){refill('dyn','All',inGroup(),c=>c.d);metals()}
+function metals(){const d=$('dyn').value;refill('metal','All',inGroup().filter(c=>!d||c.d===d),metal);count()}
 function count(){const c=inDeck();const v=[[c.filter(due).length,'to review'],[c.filter(x=>!S.box[x.id]).length,'not yet seen'],[c.filter(x=>S.box[x.id]&&S.box[x.id][0]>=3).length,'well known']];
-  $('stats').replaceChildren(...v.map(([a,b])=>{const d=el('div');d.append(el('b',a),el('span',b));return d}));$('none').hidden=true}
-$('deck').onchange=count;
+  $('stats').replaceChildren(...v.map(([a,b])=>{const d=el('div');d.append(el('b',num(a)),el('span',b));return d}));$('none').hidden=true}
+const SEL='coincards-sel',IDS=['deck','dyn','metal'];
+function recall(){try{const v=JSON.parse(localStorage.getItem(SEL))||[];$('deck').value=v[0]||'';if($('deck').selectedIndex<0)$('deck').value='';narrow();$('dyn').value=v[1]||'';if($('dyn').selectedIndex<0)$('dyn').value='';metals();$('metal').value=v[2]||'';if($('metal').selectedIndex<0)$('metal').value='';count()}catch(e){}}
+const pick=f=>()=>{f();try{localStorage.setItem(SEL,JSON.stringify(IDS.map(i=>$(i).value)))}catch(e){}};
+$('deck').onchange=pick(narrow);$('dyn').onchange=pick(metals);$('metal').onchange=pick(count);
 
-let Q=[],now=null,total=0,right=0,seen=null;
+let Q=[],now=null,total=0,right=0,skipped=0,seen=null;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function begin(){
   const c=inDeck();let q=mix(c.filter(due)).concat(mix(c.filter(x=>!S.box[x.id]))).slice(0,SIZE);
   if(!q.length)q=mix(c.slice()).slice(0,SIZE);
   if(!q.length){$('none').textContent='This deck is empty.';$('none').hidden=false;return}
-  Q=q;total=q.length;right=0;seen=new Set();$('start').hidden=$('done').hidden=true;$('play').hidden=false;next();
+  Q=q;total=q.length;right=0;skipped=0;seen=new Set();$('start').hidden=$('done').hidden=true;$('play').hidden=false;next();
 }
 function next(){
-  if(!Q.length){$('play').hidden=true;$('done').hidden=false;$('score').textContent='You identified '+right+' of '+total+' at the first attempt.';return}
-  now=Q.shift();$('prog').style.width=100*(total-new Set([now,...Q]).size)/total+'%';
+  if(!Q.length){$('play').hidden=true;$('done').hidden=false;$('score').textContent=(total?'You identified '+right+' of '+total+' at the first attempt.':'No coins were marked.')+(skipped?' Skipped: '+skipped+'.':'');return}
+  now=Q.shift();$('prog').style.width=100*(total+skipped-new Set([now,...Q]).size)/(total+skipped)+'%';
   pictures($('coins'),now,false);$('ask').hidden=false;$('answer').hidden=true;scrollTo(0,0);
 }
 function mark(ok){
@@ -239,17 +254,20 @@ function mark(ok){
 }
 $('go').onclick=begin;$('again').onclick=home;$('stop').onclick=home;
 $('reveal').onclick=()=>{identify($('ident'),now);$('ask').hidden=true;$('answer').hidden=false};
+$('skip').onclick=()=>{if(!seen.has(now.id)){total--;skipped++}next()};
 $('missed').onclick=()=>mark(false);$('knew').onclick=()=>mark(true);
 
-let open=null,editing=null;
+let open=null,editing=null,shown=100;
 const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f'’‘]/g,'').toLowerCase();
 function browse(){
-  $('detail').hidden=true;$('list').hidden=false;const q=flat($('find').value.trim());
-  const r=all().filter(c=>flat([c.r,c.d,c.den,c.m,c.t,c.g].join(' ')).includes(q));
-  $('list').replaceChildren(...(r.length?r.map(c=>{const l=el('li'),b=el('button');b.append(el('b',c.r),el('span',[c.d,c.den,c.m,c.t].filter(Boolean).join(', ')));b.onclick=()=>detail(c);l.append(b);return l}):[el('li','No coins match that search.')]));
+  $('detail').hidden=true;$('list').hidden=$('hits').hidden=false;const q=flat($('find').value.trim()).split(/\s+/);
+  const r=all().filter(c=>{c._s=c._s||flat([c.r,c.d,c.den,c.m,c.t,c.g,c.ref||''].join(' '));return q.every(w=>c._s.includes(w))});
+  $('hits').textContent=r.length?num(r.length)+(r.length===1?' coin':' coins'):'No coins match that search.';
+  $('list').replaceChildren(...r.slice(0,shown).map(c=>{const l=el('li'),b=el('button');b.append(el('b',c.r),el('span',[c.d,c.den,c.m,c.t].filter(Boolean).join(', ')));b.onclick=()=>detail(c);l.append(b);return l}));
+  $('morerow').hidden=r.length<=shown;
 }
-function detail(c){open=c;$('list').hidden=true;$('detail').hidden=false;pictures($('dcoins'),c,true);identify($('dident'),c);$('own').hidden=!S.own.includes(c);$('del').textContent='Delete';scrollTo(0,0)}
-$('find').oninput=browse;$('back').onclick=browse;
+function detail(c){open=c;$('list').hidden=$('hits').hidden=$('morerow').hidden=true;$('detail').hidden=false;pictures($('dcoins'),c,true);identify($('dident'),c);$('own').hidden=!S.own.includes(c);$('del').textContent='Delete';scrollTo(0,0)}
+$('find').oninput=()=>{shown=100;browse()};$('back').onclick=browse;$('more').onclick=()=>{shown+=200;browse()};
 $('del').onclick=()=>{if($('del').textContent==='Delete'){$('del').textContent='Tap again to delete';return}S.own=S.own.filter(c=>c!==open);delete S.box[open.id];keep();browse()};
 const F={fr:'r',fd:'d',fden:'den',fm:'m',ft:'t',fg:'g',fn:'n',fc:'cr',page:'page'};
 function clear(){editing=null;const g=$('fg').value;$('form').reset();$('fg').value=g||'My Zeno coins';$('ftitle').textContent='Add a coin';$('cancel').hidden=true}
@@ -258,7 +276,7 @@ $('cancel').onclick=clear;
 $('form').onsubmit=e=>{e.preventDefault();
   if(!web($('img1').value)){$('msg').textContent='The image address must begin with http.';return}
   const c=editing||{id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
-  for(const k in F)c[F[k]]=$(k).value.trim();c.g=c.g||'My Zeno coins';c.img=[$('img1').value.trim(),$('img2').value.trim()].filter(Boolean);
+  for(const k in F)c[F[k]]=$(k).value.trim();c.g=c.g||'My Zeno coins';delete c._s;c.img=[$('img1').value.trim(),$('img2').value.trim()].filter(Boolean);
   if(!editing)S.own.push(c);const ok=keep();clear();show('coinsview');detail(c);if(!ok){show('add');$('msg').textContent='This device refused to store the coin. Private browsing may be on.'}};
 $('save').onclick=async()=>{
   const f=new File([JSON.stringify(S,null,1)],'coin-cards-backup.json',{type:'application/json'});
@@ -277,6 +295,10 @@ function show(v){for(const s of ['practise','coinsview','add'])$(s).hidden=s!==v
   $('msg').textContent='';if(v!=='add'&&editing)clear();if(v==='practise'&&$('play').hidden)home();if(v==='coinsview')browse();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 show('practise');
+fetch('album.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{GROUPS=x.groups;
+  ALBUM=x.coins.map(([i,a,g,d,r,den,m,t,size,ref,n])=>{const id=i.split('/')[1].split('_')[0];return {id:'sarc'+id,img:['https://dygtyjqp7pi0m.cloudfront.net/i/'+i+'.jpg'],g:GROUPS[g],d,r,den,m,t,size,ref,n,cr:x.credit+', Auction '+a+', via iCollector.com.',page:'https://www.icollector.com/x_i'+id}});
+  pool=null;$('wait').hidden=true;if(!$('start').hidden){home();recall()}if(!$('coinsview').hidden&&$('detail').hidden)browse();
+}).catch(()=>{$('wait').textContent='The Stephen Album collection did not load. Check your connection and that album.json was uploaded beside index.html, then reopen the app.'});
 }
 </script>
 </body>
