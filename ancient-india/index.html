@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ancient and medieval Indian coin cards</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ancient India">
+<meta name="theme-color" content="#5a2f86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131217);--ink:light-dark(#1d1d24,#f2f1f4);--soft:light-dark(#5b5b66,#b9b7c2);--panel:light-dark(#f0eaf8,#2a1d3d);--line:light-dark(#d2cfd8,#45414d);--blue:#5a2f86;--link:light-dark(#5a2f86,#cfb2f5);--red:#b9321f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.name{font-family:ui-serif,"New York",Georgia,serif;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--link)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;background:var(--panel);font-weight:600;cursor:pointer}
+button.main{background:var(--blue);color:#fff}button.miss{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px}
+header h1{font-size:24px}
+main{max-width:680px;margin:auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 96px)}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);gap:6px;z-index:2}
+nav button{flex:1;background:none;padding:8px 4px;color:var(--soft)}nav button[aria-current=page]{background:var(--panel);color:var(--ink)}
+label{display:block;font-weight:600;margin-top:16px}label small,.soft{color:var(--soft);font-weight:400}
+label small{display:block;font-size:14px;line-height:1.35}
+input,select,textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px}
+textarea{min-height:96px}
+.row{display:flex;gap:10px;margin-top:18px}.row>*{flex:1}
+.coins{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:170px;display:grid;align-content:center;color:#1d1d24}
+.coins button{display:block;width:100%;padding:0;background:none;border-radius:0;min-height:0}
+.coins img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.fail{padding:22px;text-align:center}.fail a{color:#5a2f86}
+.name{font-size:28px;margin-top:18px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:14px 0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.note{background:var(--panel);border-radius:12px;padding:12px 14px;white-space:pre-line}
+.credit{font-size:13px;color:var(--soft);margin-top:12px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 4px}.stats b{display:block;font:700 34px/1.1 ui-serif,"New York",Georgia,serif}
+.stats span{color:var(--soft);font-size:15px}
+.bar{height:6px;border-radius:9px;background:var(--panel);margin-bottom:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.list{padding:0;margin:12px 0;list-style:none}.list button{width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 2px;font-weight:400}
+.list b{display:block}.list span{color:var(--soft);font-size:15px}
+section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.next{margin-top:36px}
+#zoom{position:fixed;inset:0;background:#fff;z-index:5;overflow:auto}#zoom img{display:block;width:260vw;max-width:none;margin:12vh 0}
+#zoom button{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:var(--blue);color:#fff}
+#msg{min-height:1.5em;margin-top:12px;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Ancient and medieval Indian coin cards</h1></header>
+<main>
+<section id="practise">
+  <div id="start">
+    <h2>Practise</h2><p>Identify the coin, reveal the answer, and mark yourself.</p>
+    <div class="stats" id="stats"></div>
+    <label for="deck">Deck</label><select id="deck"></select>
+    <label for="dyn">Dynasty or state</label><select id="dyn"></select>
+    <label for="metal">Metal</label><select id="metal"></select>
+    <p id="wait" class="soft" role="status" style="margin-top:14px">Loading the Stephen Album collection…</p>
+    <div class="row"><button class="main" id="go">Start</button></div>
+    <p id="none" class="soft" hidden style="margin-top:14px"></p>
+  </div>
+  <div id="play" hidden>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="coins" id="coins"></div>
+    <div id="ask"><p class="name">What is this coin?</p><p class="soft" style="margin-top:6px">Consider the dynasty or region, ruler, denomination and design.</p><div class="row"><button class="main" id="reveal">Reveal identification</button></div></div>
+    <div id="answer" hidden><div id="ident"></div><div class="row"><button class="miss" id="missed">Missed it</button><button class="main" id="knew">Knew it</button></div></div>
+    <div class="row"><button id="skip">Skip</button><button id="stop">End session</button></div>
+  </div>
+  <div id="done" hidden><h2>Session complete</h2><p id="score"></p><div class="row"><button class="main" id="again">Continue</button></div></div>
+</section>
+<section id="coinsview" hidden>
+  <h2>All coins</h2>
+  <label for="find">Search</label><input id="find" type="search" placeholder="Ruler, dynasty, region or design" autocomplete="off">
+  <p id="hits" class="soft" style="margin-top:10px"></p><ul class="list" id="list"></ul><div class="row" id="morerow" hidden><button id="more">Show more</button></div>
+  <div id="detail" hidden><div class="row" style="margin:14px 0"><button id="back">Back to all coins</button></div><div class="coins" id="dcoins"></div><div id="dident"></div><div class="row" id="own"><button id="edit">Edit</button><button class="miss" id="del">Delete</button></div></div>
+</section>
+<section id="add" hidden>
+  <form id="form">
+    <h2 id="ftitle">Add a coin</h2><p>The app stores only the image address. The picture is loaded from its website each time the card appears.</p>
+    <label for="img1">Image address<small>On a computer, right-click the coin on Zeno and choose “Copy image address”.</small></label><input id="img1" type="url" inputmode="url" required placeholder="https://" autocomplete="off">
+    <label for="img2">Second image address<small>Only if the reverse is a separate picture.</small></label><input id="img2" type="url" inputmode="url" placeholder="https://" autocomplete="off">
+    <label for="page">Page address<small>For the link on the back of the card.</small></label><input id="page" type="url" inputmode="url" placeholder="https://" autocomplete="off">
+    <label for="fr">Ruler or type</label><input id="fr" required autocomplete="off">
+    <label for="fd">Dynasty or state</label><input id="fd" autocomplete="off">
+    <label for="fden">Denomination and metal</label><input id="fden" autocomplete="off">
+    <label for="fm">Mint</label><input id="fm" autocomplete="off">
+    <label for="ft">Date</label><input id="ft" autocomplete="off">
+    <label for="fg">Deck</label><input id="fg" list="groups" value="My ancient Indian coins" autocomplete="off"><datalist id="groups"></datalist>
+    <label for="fn">Notes</label><textarea id="fn"></textarea>
+    <label for="fc">Photograph credit<small>For example, the contributor named on the page.</small></label><input id="fc" autocomplete="off">
+    <div class="row"><button class="main">Save coin</button><button type="button" id="cancel" hidden>Cancel</button></div>
+  </form>
+  <h2 class="next">Move or back up</h2><p>Coins and progress are kept on this device only. Save a file here, then load it on another device.</p>
+  <div class="row"><button id="save">Save file</button><button id="load">Load file</button></div><input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file">
+  <p id="msg" role="status"></p>
+</section>
+</main>
+<nav><button data-v="practise">Practise</button><button data-v="coinsview">Coins</button><button data-v="add">Add</button></nav>
+<div id="zoom" hidden role="dialog" aria-label="Enlarged coin"><button>Close</button></div>
+<script>
+{
+const DECK=[];
+const KEY='ancindcards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20;
+const $=i=>document.getElementById(i);
+let S={own:[],box:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.own)&&x.box)S=x}catch(e){}
+const keep=()=>{pool=null;try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+let ALBUM=[],GROUPS=[];const START=new Set(DECK.map(c=>c.g));
+let pool=null;const all=()=>{if(pool)return pool;const p=DECK.concat(ALBUM),h=new Set(p.map(c=>c.id));return pool=p.concat(S.own.filter(c=>!h.has(c.id)&&!/^sarc\d/.test(c.id)))};
+const metal=c=>{const m=/^(gold|silver|copper|bronze|iron|billon|potin|lead|electrum|brass|tin|glass|nickel|paper|clay)/i.exec(c.den||'');return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():'Other'};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const web=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
+const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/DAY)};
+const link=(u,t)=>{const a=el('a',t);a.href=u;a.target='_blank';a.rel='noopener';return a};
+
+function pictures(box,c,shown){
+  box.replaceChildren();
+  c.img.map(web).filter(Boolean).forEach((u,i)=>{
+    const b=el('button'),m=el('img');b.type='button';b.setAttribute('aria-label','Enlarge coin image '+(i+1));
+    m.alt='Coin to identify';
+    m.onerror=()=>{const f=el('div',null,'fail');f.append(el('p','The picture did not load. You may be offline, or its website may not allow it to appear in other apps.'));
+      if(web(c.page)){const p=el('p');p.append(link(web(c.page),shown?'Open the coin’s page':'Open the coin’s page (this shows the answer)'));f.append(p)}b.replaceWith(f)};
+    b.onclick=()=>{const z=$('zoom');z.querySelector('img')?.remove();const g=el('img');g.src=u;g.alt='Enlarged coin';z.prepend(g);z.hidden=false;z.scrollTo(0,0);z.querySelector('button').focus()};
+    m.src=u;b.append(m);box.append(b)});
+}
+$('zoom').querySelector('button').onclick=()=>{$('zoom').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').hidden=true});
+
+function identify(box,c){
+  box.replaceChildren(el('p',c.r,'name'));
+  const d=el('dl');[['Dynasty or state',c.d],['Type',c.den],['Mint',c.m],['Date',c.t],['Size',c.size],['Reference',c.ref]].forEach(([k,v])=>{if(v)d.append(el('dt',k),el('dd',v))});box.append(d);
+  if(c.n)box.append(el('p',c.n,'note'));
+  const p=el('p',c.cr?'Photograph: '+c.cr+' ':'','credit');if(web(c.page))p.append(link(web(c.page),'View source page'));box.append(p);
+}
+
+const inGroup=()=>{const g=$('deck').value;return all().filter(c=>!g||c.g===g)};
+const inDeck=()=>{const d=$('dyn').value,m=$('metal').value;return inGroup().filter(c=>(!d||c.d===d)&&(!m||metal(c)===m))};
+const due=c=>S.box[c.id]&&S.box[c.id][1]<=today();
+const opt=(p,v,t)=>{const x=el('option',t);x.value=v;p.append(x)};
+const tally=(l,f)=>{const n=new Map();l.forEach(c=>{const k=f(c);if(k)n.set(k,(n.get(k)||0)+1)});return n};
+const num=n=>n.toLocaleString('en-GB');
+function refill(id,first,l,f){const s=$(id),v=s.value,n=tally(l,f);s.replaceChildren();opt(s,'',first);[...n.keys()].sort((a,b)=>a.localeCompare(b)).forEach(k=>opt(s,k,k+' ('+num(n.get(k))+')'));s.value=n.has(v)?v:''}
+function home(){
+  const v=$('deck').value,n=tally(all(),c=>c.g),s=$('deck');s.replaceChildren();opt(s,'','All coins ('+num(all().length)+')');
+  const mine=[...n.keys()].filter(k=>!START.has(k)&&!GROUPS.includes(k));
+  [['Starter deck',[...START]],['Stephen Album Rare Coins',GROUPS],['My coins',mine]].forEach(([t,ks])=>{ks=ks.filter(k=>n.has(k));if(!ks.length)return;const g=el('optgroup');g.label=t;ks.forEach(k=>opt(g,k,k+' ('+num(n.get(k))+')'));s.append(g)});
+  s.value=n.has(v)?v:'';$('groups').replaceChildren(...['My ancient Indian coins',...mine].filter((x,i,a)=>a.indexOf(x)===i).map(x=>{const y=el('option');y.value=x;return y}));
+  narrow();['play','done'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
+}
+function narrow(){refill('dyn','All',inGroup(),c=>c.d);metals()}
+function metals(){const d=$('dyn').value;refill('metal','All',inGroup().filter(c=>!d||c.d===d),metal);count()}
+function count(){const c=inDeck();const v=[[c.filter(due).length,'to review'],[c.filter(x=>!S.box[x.id]).length,'not yet seen'],[c.filter(x=>S.box[x.id]&&S.box[x.id][0]>=3).length,'well known']];
+  $('stats').replaceChildren(...v.map(([a,b])=>{const d=el('div');d.append(el('b',num(a)),el('span',b));return d}));$('none').hidden=true}
+const SEL='ancindcards-sel',IDS=['deck','dyn','metal'];
+function recall(){try{const v=JSON.parse(localStorage.getItem(SEL))||[];$('deck').value=v[0]||'';if($('deck').selectedIndex<0)$('deck').value='';narrow();$('dyn').value=v[1]||'';if($('dyn').selectedIndex<0)$('dyn').value='';metals();$('metal').value=v[2]||'';if($('metal').selectedIndex<0)$('metal').value='';count()}catch(e){}}
+const pick=f=>()=>{f();try{localStorage.setItem(SEL,JSON.stringify(IDS.map(i=>$(i).value)))}catch(e){}};
+$('deck').onchange=pick(narrow);$('dyn').onchange=pick(metals);$('metal').onchange=pick(count);
+
+let Q=[],now=null,total=0,right=0,skipped=0,seen=null;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function begin(){
+  const c=inDeck();let q=mix(c.filter(due)).concat(mix(c.filter(x=>!S.box[x.id]))).slice(0,SIZE);
+  if(!q.length)q=mix(c.slice()).slice(0,SIZE);
+  if(!q.length){$('none').textContent='This deck is empty. If the collection has not loaded, check your connection and reopen the app.';$('none').hidden=false;return}
+  Q=q;total=q.length;right=0;skipped=0;seen=new Set();$('start').hidden=$('done').hidden=true;$('play').hidden=false;next();
+}
+function next(){
+  if(!Q.length){$('play').hidden=true;$('done').hidden=false;$('score').textContent=(total?'You identified '+right+' of '+total+' at the first attempt.':'No coins were marked.')+(skipped?' Skipped: '+skipped+'.':'');return}
+  now=Q.shift();$('prog').style.width=100*(total+skipped-new Set([now,...Q]).size)/(total+skipped)+'%';
+  pictures($('coins'),now,false);$('ask').hidden=false;$('answer').hidden=true;scrollTo(0,0);
+}
+function mark(ok){
+  const first=!seen.has(now.id),b=(S.box[now.id]||[0])[0];
+  if(first){seen.add(now.id);if(ok)right++;const n=ok?Math.min(b+1,5):0;S.box[now.id]=[n,today()+GAP[n]]}
+  if(!ok)Q.splice(Math.min(3,Q.length),0,now);
+  keep();next();
+}
+$('go').onclick=begin;$('again').onclick=home;$('stop').onclick=home;
+$('reveal').onclick=()=>{identify($('ident'),now);$('ask').hidden=true;$('answer').hidden=false};
+$('skip').onclick=()=>{if(!seen.has(now.id)){total--;skipped++}next()};
+$('missed').onclick=()=>mark(false);$('knew').onclick=()=>mark(true);
+
+let open=null,editing=null,shown=100;
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f'’‘]/g,'').toLowerCase();
+function browse(){
+  $('detail').hidden=true;$('list').hidden=$('hits').hidden=false;const q=flat($('find').value.trim()).split(/\s+/);
+  const r=all().filter(c=>{c._s=c._s||flat([c.r,c.d,c.den,c.m,c.t,c.g,c.ref||''].join(' '));return q.every(w=>c._s.includes(w))});
+  $('hits').textContent=r.length?num(r.length)+(r.length===1?' coin':' coins'):'No coins match that search.';
+  $('list').replaceChildren(...r.slice(0,shown).map(c=>{const l=el('li'),b=el('button');b.append(el('b',c.r),el('span',[c.d,c.den,c.m,c.t].filter(Boolean).join(', ')));b.onclick=()=>detail(c);l.append(b);return l}));
+  $('morerow').hidden=r.length<=shown;
+}
+function detail(c){open=c;$('list').hidden=$('hits').hidden=$('morerow').hidden=true;$('detail').hidden=false;pictures($('dcoins'),c,true);identify($('dident'),c);$('own').hidden=!S.own.includes(c);$('del').textContent='Delete';scrollTo(0,0)}
+$('find').oninput=()=>{shown=100;browse()};$('back').onclick=browse;$('more').onclick=()=>{shown+=200;browse()};
+$('del').onclick=()=>{if($('del').textContent==='Delete'){$('del').textContent='Tap again to delete';return}S.own=S.own.filter(c=>c!==open);delete S.box[open.id];keep();browse()};
+const F={fr:'r',fd:'d',fden:'den',fm:'m',ft:'t',fg:'g',fn:'n',fc:'cr',page:'page'};
+function clear(){editing=null;const g=$('fg').value;$('form').reset();$('fg').value=g||'My ancient Indian coins';$('ftitle').textContent='Add a coin';$('cancel').hidden=true}
+$('edit').onclick=()=>{const c=open;show('add');editing=c;for(const k in F)$(k).value=c[F[k]]||'';$('img1').value=c.img[0]||'';$('img2').value=c.img[1]||'';$('ftitle').textContent='Edit coin';$('cancel').hidden=false};
+$('cancel').onclick=clear;
+$('form').onsubmit=e=>{e.preventDefault();
+  if(!web($('img1').value)){$('msg').textContent='The image address must begin with http.';return}
+  const c=editing||{id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+  for(const k in F)c[F[k]]=$(k).value.trim();c.g=c.g||'My ancient Indian coins';delete c._s;c.img=[$('img1').value.trim(),$('img2').value.trim()].filter(Boolean);
+  if(!editing)S.own.push(c);const ok=keep();clear();show('coinsview');detail(c);if(!ok){show('add');$('msg').textContent='This device refused to store the coin. Private browsing may be on.'}};
+$('save').onclick=async()=>{
+  const f=new File([JSON.stringify({app:'ancient-india',...S},null,1)],'ancient-india-backup.json',{type:'application/json'});
+  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);$('msg').textContent='Backup file saved.'};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const x=JSON.parse(await f.text());if(!Array.isArray(x.own)||typeof x.box!=='object'||!x.box||x.app!=='ancient-india')throw 0;
+    const m=new Map(S.own.map(c=>[c.id,c]));let n=0;
+    x.own.forEach(c=>{if(c&&typeof c.id==='string'&&Array.isArray(c.img)){const y={id:c.id,img:c.img.map(String)};for(const k of Object.values(F))y[k]=String(c[k]||'');m.set(c.id,y);n++}});
+    S.own=[...m.values()];for(const k in x.box){const v=x.box[k];if(Array.isArray(v)&&v.every(Number.isFinite)&&v.length===2&&(!S.box[k]||v[1]>S.box[k][1]))S.box[k]=v}
+    $('msg').textContent=keep()?'Loaded '+n+' of your coins, with progress.':'This device refused to store the file.'}
+  catch(e){$('msg').textContent='That file is not a backup from this app.'}};
+
+function show(v){for(const s of ['practise','coinsview','add'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('msg').textContent='';if(v!=='add'&&editing)clear();if(v==='practise'&&$('play').hidden)home();if(v==='coinsview')browse();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+show('practise');
+fetch('album.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{GROUPS=x.groups;
+  const sale={P:'Auction ',I:'Internet Auction ',C:'Accumulations & Collections Auction '};
+  ALBUM=x.coins.map(([i,a,g,d,r,den,m,t,size,ref,n])=>{const two=i.endsWith('+'),p=two?i.slice(0,-1):i,id=p.split('/')[1],u='https://media.liveauctiongroup.net/i/'+p+'_';
+    return {id:'sarc'+id,img:two?[u+'1.jpg',u+'2.jpg']:[u+'1.jpg'],g:GROUPS[g],d,r,den,m,t,size,ref,n,cr:x.credit+', '+(typeof a==='number'?sale.P+a:sale[a[0]]+a.slice(1))+', via sarc.auction.',page:'https://www.sarc.auction/x_i'+id}});
+  pool=null;$('wait').hidden=true;if(!$('start').hidden){home();recall()}if(!$('coinsview').hidden&&$('detail').hidden)browse();
+}).catch(()=>{$('wait').textContent='The Stephen Album collection did not load. Check your connection and that album.json was uploaded beside index.html, then reopen the app.'});
+}
+</script>
+</body>
+</html>
