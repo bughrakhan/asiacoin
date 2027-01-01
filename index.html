@@ -40,6 +40,7 @@ textarea{min-height:96px}
 .name{font-size:28px;margin-top:18px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:14px 0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
 .note{background:var(--panel);border-radius:12px;padding:12px 14px;white-space:pre-line}
+.lot{margin-top:14px;font-weight:600}.lot a{display:inline-block;padding:10px 0}
 .credit{font-size:13px;color:var(--soft);margin-top:12px;overflow-wrap:anywhere}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 4px}.stats b{display:block;font:700 34px/1.1 ui-serif,"New York",Georgia,serif}
 .stats span{color:var(--soft);font-size:15px}
@@ -59,7 +60,7 @@ section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.nex
   <div id="start">
     <h2>Practise</h2><p>Identify the coin, reveal the answer, and mark yourself.</p>
     <div class="stats" id="stats"></div>
-    <label for="deck">Deck</label><select id="deck"></select>
+    <label for="deck">Region/period</label><select id="deck"></select>
     <label for="dyn">Dynasty or state</label><select id="dyn"></select>
     <label for="metal">Metal</label><select id="metal"></select>
     <p id="wait" class="soft" role="status" style="margin-top:14px">Loading the Stephen Album collection…</p>
@@ -92,7 +93,7 @@ section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.nex
     <label for="fden">Denomination and metal</label><input id="fden" autocomplete="off">
     <label for="fm">Mint</label><input id="fm" autocomplete="off">
     <label for="ft">Date</label><input id="ft" autocomplete="off">
-    <label for="fg">Deck</label><input id="fg" list="groups" value="My Zeno coins" autocomplete="off"><datalist id="groups"></datalist>
+    <label for="fg">Region/period<small>Choose one from the list, or enter a name of your own.</small></label><input id="fg" list="groups" value="My Zeno coins" autocomplete="off"><datalist id="groups"></datalist>
     <label for="fn">Notes</label><textarea id="fn"></textarea>
     <label for="fc">Photograph credit<small>For example, the contributor named on the page.</small></label><input id="fc" autocomplete="off">
     <div class="row"><button class="main">Save coin</button><button type="button" id="cancel" hidden>Cancel</button></div>
@@ -107,7 +108,7 @@ section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.nex
 <script>
 {
 const DECK=[];
-const KEY='coincards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20;
+const KEY='coincards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20,MINDYN=10;
 const $=i=>document.getElementById(i);
 let S={own:[],box:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.own)&&x.box)S=x}catch(e){}
@@ -137,7 +138,8 @@ function identify(box,c){
   box.replaceChildren(el('p',c.r,'name'));
   const d=el('dl');[['Dynasty',c.d],['Type',c.den],['Mint',c.m],['Date',c.t],['Size',c.size],['Reference',c.ref]].forEach(([k,v])=>{if(v)d.append(el('dt',k),el('dd',v))});box.append(d);
   if(c.n)box.append(el('p',c.n,'note'));
-  const p=el('p',c.cr?'Photograph: '+c.cr+' ':'','credit');if(web(c.page))p.append(link(web(c.page),'View source page'));box.append(p);
+  const u=web(c.page),lot=/^https:\/\/www\.(sarc\.auction|stevealbum\.com)\//.exec(u);if(lot){const q=el('p',null,'lot');q.append(link(u,'View lot description at '+lot[1]));box.append(q)}
+  const p=el('p',c.cr?'Photograph: '+c.cr+' ':'','credit');if(u&&!lot)p.append(link(u,'View source page'));box.append(p);
 }
 
 const inGroup=()=>{const g=$('deck').value;return all().filter(c=>!g||c.g===g)};
@@ -146,15 +148,15 @@ const due=c=>S.box[c.id]&&S.box[c.id][1]<=today();
 const opt=(p,v,t)=>{const x=el('option',t);x.value=v;p.append(x)};
 const tally=(l,f)=>{const n=new Map();l.forEach(c=>{const k=f(c);if(k)n.set(k,(n.get(k)||0)+1)});return n};
 const num=n=>n.toLocaleString('en-GB');
-function refill(id,first,l,f){const s=$(id),v=s.value,n=tally(l,f);s.replaceChildren();opt(s,'',first);[...n.keys()].sort((a,b)=>a.localeCompare(b)).forEach(k=>opt(s,k,k+' ('+num(n.get(k))+')'));s.value=n.has(v)?v:''}
+function refill(id,first,l,f,min=1){const s=$(id),v=s.value,n=tally(l,f);n.forEach((x,k)=>{if(x<min)n.delete(k)});s.replaceChildren();opt(s,'',first);[...n.keys()].sort((a,b)=>a.localeCompare(b)).forEach(k=>opt(s,k,k+' ('+num(n.get(k))+')'));s.value=n.has(v)?v:''}
 function home(){
-  const v=$('deck').value,n=tally(all(),c=>c.g),s=$('deck');s.replaceChildren();opt(s,'','All coins ('+num(all().length)+')');
+  const v=$('deck').value,n=tally(all(),c=>c.g),s=$('deck');s.replaceChildren();opt(s,'','All ('+num(all().length)+')');
   const mine=[...n.keys()].filter(k=>!START.has(k)&&!GROUPS.includes(k));
   [['Starter deck',[...START]],['Stephen Album Rare Coins',GROUPS],['My coins',mine]].forEach(([t,ks])=>{ks=ks.filter(k=>n.has(k));if(!ks.length)return;const g=el('optgroup');g.label=t;ks.forEach(k=>opt(g,k,k+' ('+num(n.get(k))+')'));s.append(g)});
-  s.value=n.has(v)?v:'';$('groups').replaceChildren(...['My Zeno coins',...mine].filter((x,i,a)=>a.indexOf(x)===i).map(x=>{const y=el('option');y.value=x;return y}));
+  s.value=n.has(v)?v:'';$('groups').replaceChildren(...['My Zeno coins',...mine,...GROUPS].filter((x,i,a)=>a.indexOf(x)===i).map(x=>{const y=el('option');y.value=x;return y}));
   narrow();['play','done'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
 }
-function narrow(){refill('dyn','All',inGroup(),c=>c.d);metals()}
+function narrow(){refill('dyn','All',inGroup(),c=>c.d,MINDYN);metals()}
 function metals(){const d=$('dyn').value;refill('metal','All',inGroup().filter(c=>!d||c.d===d),metal);count()}
 function count(){const c=inDeck();const v=[[c.filter(due).length,'to review'],[c.filter(x=>!S.box[x.id]).length,'not yet seen'],[c.filter(x=>S.box[x.id]&&S.box[x.id][0]>=3).length,'well known']];
   $('stats').replaceChildren(...v.map(([a,b])=>{const d=el('div');d.append(el('b',num(a)),el('span',b));return d}));$('none').hidden=true}
@@ -168,7 +170,7 @@ const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+
 function begin(){
   const c=inDeck();let q=mix(c.filter(due)).concat(mix(c.filter(x=>!S.box[x.id]))).slice(0,SIZE);
   if(!q.length)q=mix(c.slice()).slice(0,SIZE);
-  if(!q.length){$('none').textContent='This deck is empty. If the collection has not loaded, check your connection and reopen the app.';$('none').hidden=false;return}
+  if(!q.length){$('none').textContent='No coins match this selection. If the collection has not loaded, check your connection and reopen the app.';$('none').hidden=false;return}
   Q=q;total=q.length;right=0;skipped=0;seen=new Set();$('start').hidden=$('done').hidden=true;$('play').hidden=false;next();
 }
 function next(){
@@ -226,6 +228,7 @@ function show(v){for(const s of ['practise','coinsview','add'])$(s).hidden=s!==v
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 show('practise');
 fetch('album.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{GROUPS=x.groups;
+  const same=s=>s.replace(/ and /g,' & ').replace(': the ',' - The ');S.own.forEach(c=>{const g=same(c.g||'');if(GROUPS.includes(g))c.g=g});
   ALBUM=x.coins.map(([i,a,g,d,r,den,m,t,size,ref,n])=>{const id=i.split('/')[1].split('_')[0];return {id:'sarc'+id,img:['https://media.liveauctiongroup.net/i/'+i+'.jpg'],g:GROUPS[g],d,r,den,m,t,size,ref,n,cr:x.credit+', '+(typeof a==='number'?'Auction '+a:'Internet Auction '+a.slice(1))+', via sarc.auction.',page:'https://www.sarc.auction/x_i'+id}});
   pool=null;$('wait').hidden=true;if(!$('start').hidden){home();recall()}if(!$('coinsview').hidden&&$('detail').hidden)browse();
 }).catch(()=>{$('wait').textContent='The Stephen Album collection did not load. Check your connection and that album.json was uploaded beside index.html, then reopen the app.'});
