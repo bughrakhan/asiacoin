@@ -108,7 +108,7 @@ section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.nex
 <script>
 {
 const DECK=[];
-const KEY='coincards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20,MINDYN=10;
+const KEY='coincards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20,MINDYN=19;
 const $=i=>document.getElementById(i);
 let S={own:[],box:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.own)&&x.box)S=x}catch(e){}
@@ -229,7 +229,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 show('practise');
 fetch('album.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{GROUPS=x.groups;
   const same=s=>s.replace(/ and /g,' & ').replace(': the ',' - The ');S.own.forEach(c=>{const g=same(c.g||'');if(GROUPS.includes(g))c.g=g});
-  ALBUM=x.coins.map(([i,a,g,d,r,den,m,t,size,ref,n])=>{const id=i.split('/')[1].split('_')[0];return {id:'sarc'+id,img:['https://media.liveauctiongroup.net/i/'+i+'.jpg'],g:GROUPS[g],d,r,den,m,t,size,ref,n,cr:x.credit+', '+(typeof a==='number'?'Auction '+a:'Internet Auction '+a.slice(1))+', via sarc.auction.',page:'https://www.sarc.auction/x_i'+id}});
+  ALBUM=x.coins.map(([i,a,g,d,r,den,m,t,size,ref,n])=>{const id=i.split('/')[1].split('_')[0],u='https://media.liveauctiongroup.net/i/'+i.replace(/_1\+?$/,'_');return {id:'sarc'+id,img:i.endsWith('+')?[u+'1.jpg',u+'2.jpg']:[u+'1.jpg'],g:GROUPS[g],d,r,den,m,t,size,ref,n,cr:x.credit+', '+(typeof a==='number'?'Auction '+a:'Internet Auction '+a.slice(1))+', via sarc.auction.',page:'https://www.sarc.auction/x_i'+id}});
   pool=null;$('wait').hidden=true;if(!$('start').hidden){home();recall()}if(!$('coinsview').hidden&&$('detail').hidden)browse();
 }).catch(()=>{$('wait').textContent='The Stephen Album collection did not load. Check your connection and that album.json was uploaded beside index.html, then reopen the app.'});
 }
