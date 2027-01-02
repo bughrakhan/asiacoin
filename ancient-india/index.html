@@ -107,17 +107,20 @@ section h2{font-size:26px;margin:4px 0 6px}section h2+p{color:var(--soft)}h2.nex
 <script>
 {
 const DECK=[];
-const KEY='ancindcards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20;
+const KEY='ancindcards1',DAY=864e5,GAP=[0,1,3,7,21,60],SIZE=20,MAXREV=6;
 const $=i=>document.getElementById(i);
 let S={own:[],box:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.own)&&x.box)S=x}catch(e){}
+// box[id]=[state, time last marked]. State 0: under review; 1: under review, one correct answer; 2: retired to the random pool.
+// Records from before these rules held [level, due day]: level 0 was a miss, anything higher a correct answer.
+const norm=v=>v[1]<1e6?[v[0]>0?2:0,(v[1]-(GAP[v[0]]||0))*DAY]:v;
+for(const k in S.box)S.box[k]=norm(S.box[k]);
 const keep=()=>{pool=null;try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 let ALBUM=[],GROUPS=[];const START=new Set(DECK.map(c=>c.g));
 let pool=null;const all=()=>{if(pool)return pool;const p=DECK.concat(ALBUM),h=new Set(p.map(c=>c.id));return pool=p.concat(S.own.filter(c=>!h.has(c.id)&&!/^sarc\d/.test(c.id)))};
 const metal=c=>{const m=/^(gold|silver|copper|bronze|iron|billon|potin|lead|electrum|brass|tin|glass|nickel|paper|clay)/i.exec(c.den||'');return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():'Other'};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const web=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
-const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/DAY)};
 const link=(u,t)=>{const a=el('a',t);a.href=u;a.target='_blank';a.rel='noopener';return a};
 
 function pictures(box,c,shown){
@@ -142,7 +145,7 @@ function identify(box,c){
 
 const inGroup=()=>{const g=$('deck').value;return all().filter(c=>!g||c.g===g)};
 const inDeck=()=>{const d=$('dyn').value,m=$('metal').value;return inGroup().filter(c=>(!d||c.d===d)&&(!m||metal(c)===m))};
-const due=c=>S.box[c.id]&&S.box[c.id][1]<=today();
+const due=c=>S.box[c.id]&&S.box[c.id][0]<2;
 const opt=(p,v,t)=>{const x=el('option',t);x.value=v;p.append(x)};
 const tally=(l,f)=>{const n=new Map();l.forEach(c=>{const k=f(c);if(k)n.set(k,(n.get(k)||0)+1)});return n};
 const num=n=>n.toLocaleString('en-GB');
@@ -156,35 +159,34 @@ function home(){
 }
 function narrow(){refill('dyn','All',inGroup(),c=>c.d);metals()}
 function metals(){const d=$('dyn').value;refill('metal','All',inGroup().filter(c=>!d||c.d===d),metal);count()}
-function count(){const c=inDeck();const v=[[c.filter(due).length,'to review'],[c.filter(x=>!S.box[x.id]).length,'not yet seen'],[c.filter(x=>S.box[x.id]&&S.box[x.id][0]>=3).length,'well known']];
+function count(){const c=inDeck();const v=[[c.filter(due).length,'to review'],[c.filter(x=>!S.box[x.id]).length,'not yet seen'],[c.filter(x=>S.box[x.id]&&!due(x)).length,'retired']];
   $('stats').replaceChildren(...v.map(([a,b])=>{const d=el('div');d.append(el('b',num(a)),el('span',b));return d}));$('none').hidden=true}
 const SEL='ancindcards-sel',IDS=['deck','dyn','metal'];
 function recall(){try{const v=JSON.parse(localStorage.getItem(SEL))||[];$('deck').value=v[0]||'';if($('deck').selectedIndex<0)$('deck').value='';narrow();$('dyn').value=v[1]||'';if($('dyn').selectedIndex<0)$('dyn').value='';metals();$('metal').value=v[2]||'';if($('metal').selectedIndex<0)$('metal').value='';count()}catch(e){}}
 const pick=f=>()=>{f();try{localStorage.setItem(SEL,JSON.stringify(IDS.map(i=>$(i).value)))}catch(e){}};
 $('deck').onchange=pick(narrow);$('dyn').onchange=pick(metals);$('metal').onchange=pick(count);
 
-let Q=[],now=null,total=0,right=0,skipped=0,seen=null;
+let Q=[],now=null,total=0,right=0,skipped=0;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function begin(){
-  const c=inDeck();let q=mix(c.filter(due)).concat(mix(c.filter(x=>!S.box[x.id]))).slice(0,SIZE);
-  if(!q.length)q=mix(c.slice()).slice(0,SIZE);
+  const c=inDeck(),rev=mix(c.filter(due)).sort((a,b)=>S.box[a.id][1]-S.box[b.id][1]).slice(0,MAXREV);
+  const q=mix(rev.concat(mix(c.filter(x=>!due(x))).slice(0,SIZE-rev.length)));
   if(!q.length){$('none').textContent='This deck is empty. If the collection has not loaded, check your connection and reopen the app.';$('none').hidden=false;return}
-  Q=q;total=q.length;right=0;skipped=0;seen=new Set();$('start').hidden=$('done').hidden=true;$('play').hidden=false;next();
+  Q=q;total=q.length;right=0;skipped=0;$('start').hidden=$('done').hidden=true;$('play').hidden=false;next();
 }
 function next(){
-  if(!Q.length){$('play').hidden=true;$('done').hidden=false;$('score').textContent=(total?'You identified '+right+' of '+total+' at the first attempt.':'No coins were marked.')+(skipped?' Skipped: '+skipped+'.':'');return}
-  now=Q.shift();$('prog').style.width=100*(total+skipped-new Set([now,...Q]).size)/(total+skipped)+'%';
+  if(!Q.length){$('play').hidden=true;$('done').hidden=false;$('score').textContent=(total?'You identified '+right+' of '+total+'.':'No coins were marked.')+(skipped?' Skipped: '+skipped+'.':'');return}
+  now=Q.shift();$('prog').style.width=100*(total+skipped-Q.length-1)/(total+skipped)+'%';
   pictures($('coins'),now,false);$('ask').hidden=false;$('answer').hidden=true;scrollTo(0,0);
 }
 function mark(ok){
-  const first=!seen.has(now.id),b=(S.box[now.id]||[0])[0];
-  if(first){seen.add(now.id);if(ok)right++;const n=ok?Math.min(b+1,5):0;S.box[now.id]=[n,today()+GAP[n]]}
-  if(!ok)Q.splice(Math.min(3,Q.length),0,now);
+  const b=S.box[now.id];if(ok)right++;
+  S.box[now.id]=[ok?(b&&b[0]<2?b[0]+1:2):0,Date.now()];
   keep();next();
 }
 $('go').onclick=begin;$('again').onclick=home;$('stop').onclick=home;
 $('reveal').onclick=()=>{identify($('ident'),now);$('ask').hidden=true;$('answer').hidden=false};
-$('skip').onclick=()=>{if(!seen.has(now.id)){total--;skipped++}next()};
+$('skip').onclick=()=>{total--;skipped++;next()};
 $('missed').onclick=()=>mark(false);$('knew').onclick=()=>mark(true);
 
 let open=null,editing=null,shown=100;
@@ -217,7 +219,7 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
   try{const x=JSON.parse(await f.text());if(!Array.isArray(x.own)||typeof x.box!=='object'||!x.box||x.app!=='ancient-india')throw 0;
     const m=new Map(S.own.map(c=>[c.id,c]));let n=0;
     x.own.forEach(c=>{if(c&&typeof c.id==='string'&&Array.isArray(c.img)){const y={id:c.id,img:c.img.map(String)};for(const k of Object.values(F))y[k]=String(c[k]||'');m.set(c.id,y);n++}});
-    S.own=[...m.values()];for(const k in x.box){const v=x.box[k];if(Array.isArray(v)&&v.every(Number.isFinite)&&v.length===2&&(!S.box[k]||v[1]>S.box[k][1]))S.box[k]=v}
+    S.own=[...m.values()];for(const k in x.box){let v=x.box[k];if(!Array.isArray(v)||!v.every(Number.isFinite)||v.length!==2)continue;v=norm(v);if(!S.box[k]||v[1]>S.box[k][1])S.box[k]=v}
     $('msg').textContent=keep()?'Loaded '+n+' of your coins, with progress.':'This device refused to store the file.'}
   catch(e){$('msg').textContent='That file is not a backup from this app.'}};
 
